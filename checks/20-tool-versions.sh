@@ -63,6 +63,71 @@ versions_match() {
 }
 check "installed tools match the ci.yml pins" versions_match
 
+# CI's downloads go through .github/fetch.sh. Against a stub curl that fails a
+# set number of times and a stub sleep: one that works is asked for once; one
+# that fails twice is asked for three times and succeeds; one that never works
+# is asked for five times, then the step fails naming the URL. Every attempt
+# makes an HTTP error a failure (-f) and asks curl for the URL that answered.
+ci_fetch() {
+  local tmp out rc
+  tmp=$(mktemp -d) || return 1
+  trap 'rm -rf "$tmp"' RETURN
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/curl" << 'FAKE'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$CALLS"
+[ "$(wc -l < "$CALLS")" -gt "$FAIL_FIRST" ] || exit 56
+exit 0
+FAKE
+  cat > "$tmp/bin/sleep" << 'FAKE'
+#!/bin/sh
+echo "$1" >> "$SLEEPS"
+FAKE
+  chmod +x "$tmp/bin/curl" "$tmp/bin/sleep"
+  run() { # run <attempts that fail first>
+    : > "$tmp/calls"
+    : > "$tmp/sleeps"
+    PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" SLEEPS="$tmp/sleeps" FAIL_FIRST="$1" \
+      .github/fetch.sh https://x.invalid/tool.tgz "$tmp/out" 2>&1
+  }
+  count() { wc -l < "$1" | tr -d ' '; }
+
+  out=$(run 0) || {
+    echo "a download that works failed: $out"
+    return 1
+  }
+  if [ "$(count "$tmp/calls")" != 1 ] || [ -s "$tmp/sleeps" ]; then
+    echo "a download that works was not asked for exactly once, with no wait"
+    return 1
+  fi
+  if ! grep -q -- '-f' "$tmp/calls" || ! grep -qF 'https://x.invalid/tool.tgz' "$tmp/calls" ||
+    ! grep -qF '%{url_effective}' "$tmp/calls"; then
+    echo "curl was not asked to fail on an HTTP error and report the URL that answered:"
+    cat "$tmp/calls"
+    return 1
+  fi
+
+  out=$(run 2) || {
+    echo "two failures then a success did not succeed: $out"
+    return 1
+  }
+  if [ "$(count "$tmp/calls")" != 3 ] || [ "$(count "$tmp/sleeps")" != 2 ]; then
+    echo "expected 3 attempts and 2 waits, got $(count "$tmp/calls") and $(count "$tmp/sleeps")"
+    return 1
+  fi
+
+  rc=0 && out=$(run 99) || rc=$?
+  if [ "$rc" != 1 ] || [ "$(count "$tmp/calls")" != 5 ] || [ "$(count "$tmp/sleeps")" != 4 ]; then
+    echo "a download that never works exited $rc after $(count "$tmp/calls") attempts and $(count "$tmp/sleeps") waits"
+    return 1
+  fi
+  grep -qxF '::error::download failed after 5 attempts: https://x.invalid/tool.tgz' <<< "$out" || {
+    echo "the failure does not name the URL: $out"
+    return 1
+  }
+}
+check "CI's fetch retries a failed download, then fails naming the URL" ci_fetch
+
 # bump-tools.sh against a scratch copy of itself and of the two files it
 # rewrites, under a PATH of stubs for the network and links to the utilities it
 # uses, and nothing else, so a version that fetched with another tool fails

@@ -101,20 +101,9 @@ jobs:
             }
           }
 
-          # A download is the one step here that depends on someone else's
-          # server answering. Four runs failed on 2026-12-01 within two seconds
-          # of this step starting, with `curl: (56) The requested URL returned
-          # error: 618`, and each passed when rerun on the same commit. Which
-          # URL it was the log did not say, so a failure now names it. The
-          # status is not one curl retries by default, hence
-          # --retry-all-errors. A retry cannot let a bad file in: verify
-          # still checks every download against tool-checksums.txt.
-          fetch() { # fetch <url> <file>
-            curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors "$1" -o "$2" || {
-              echo "::error::download failed after retries: $1"
-              exit 1
-            }
-          }
+          # Every download goes through .github/fetch.sh, which retries and
+          # names what failed; the script says why.
+          fetch() { .github/fetch.sh "$@" || exit 1; }
 
           sc_file="shellcheck-${SHELLCHECK_VERSION}.${sc_os}.${sc_arch}.tar.xz"
           fetch "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${sc_file}" "$sc_file"
