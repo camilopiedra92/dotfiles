@@ -22,11 +22,13 @@ says otherwise.
 - **Implementer**: the context that writes the code. It never reviews it.
 - **Fresh context**: a context that never saw this work. Which one depends
   on the job:
-  - the whole-diff review and a story's review: `/code-review` at medium or
-    above, or a new session given the brief in section 6. Observed
-    2026-12-01: `/code-review low` returned no findings in ten seconds,
-    twice, on a diff the medium level then found two problems in. An empty
-    result that fast is not a review;
+  - the whole-diff review and a story's review: a new session or a subagent
+    given the brief in section 6, which is what makes the review hold the
+    diff against the spec. `/code-review` takes a diff and no brief, so it
+    fits a direct change, where the diff is all there is, at medium or
+    above. Observed 2026-12-01: `/code-review low` returned no findings in
+    ten seconds, twice, on a diff the medium level then found two problems
+    in. An empty result that fast is not a review;
   - `/speckit-converge` and the scoped check of a fix: a subagent or a new
     session given only what the step names. `/code-review` fits neither: it
     cannot run converge, and it reviews a whole diff, which a scoped check

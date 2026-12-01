@@ -105,8 +105,8 @@ taught. A mid-build finding that changes route or wait stops work and is said.
   changed interface or a choice later work builds on: `/speckit-specify` to
   `/speckit-converge`, by `/feature-cadence` from the first command on. It
   carries the method: my approval of the spec and the plan, what runs at a
-  task's, a story's and the feature's close, the fresh reviews, and how a
-  finding ends.
+  task's, a story's and the feature's close, the fresh reviews, and the list of
+  what stays open, which comes to me.
 - Domain or money logic, a contract something external consumes, or work across
   more than three or four modules adds `/speckit-clarify` before the plan,
   `/speckit-checklist` after it and `/speckit-analyze` before implementing. A
