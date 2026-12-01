@@ -178,20 +178,18 @@ Setup and lifecycle:
 - Write tests for logic of its own: a branch, a computation, a parse, a state
   change. Not for getters, wrappers, wiring or one-line delegations. Where a
   project's constitution draws this line, its line applies there.
-- Cases first: the spec's acceptance scenarios, else the conversation; one
-  found later is a new test task (Spec Kit) with its own red run first.
+- Cases first: the spec's acceptance scenarios, else the conversation, are the
+  test list; one found while building joins it (Spec Kit: a new test task).
 - Tests come from the cases and precede the code: written after, they read its
-  bugs as the spec. Run them once before the code exists — per story's test
-  tasks or per direct change, not per case or tool call — and check each fails
-  for the reason its case predicts (a missing name proves only collection:
-  stub it, rerun). A pass then guards existing behaviour, kept once that
+  bugs as the spec. One case at a time, as in Kent Beck's Canon TDD
+  (newsletter.kentbeck.com, read 2026-12-01): write its test, run it, and check
+  it fails for the reason its case predicts (a missing name proves only
+  collection: stub it, rerun). A pass guards existing behaviour, kept once
   code broken by hand turns it red, or adds nothing: tighten or drop it.
-  One batch, unlike Canon TDD's one test at a time (newsletter.kentbeck.com,
-  read 2026-12-01), is a trade chosen, not measured: if several need rewriting
-  once one passes, the change is too big — stop and propose splitting it.
-- Then the simplest code that passes them, tests untouched: a wrong test is
-  named with why, changed as its own step, and seen red on code broken by
-  hand. Refactor on green, rerunning the tests it touches each step.
+- Then the simplest code that passes it and every earlier test, tests
+  untouched: a wrong test is named with why, changed as its own step, and seen
+  red on code broken by hand. Refactor on green, never while making it pass,
+  rerunning the tests it touches each step; then the next case.
 
 When you finish, tell me what actually happened: if a test fails, show me the
 output; if you left something half done, say so. I prefer an uncomfortable
