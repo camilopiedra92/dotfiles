@@ -101,20 +101,35 @@ jobs:
             }
           }
 
+          # A download is the one step here that depends on someone else's
+          # server answering. Four runs failed on 2026-12-01 within two seconds
+          # of this step starting, with `curl: (56) The requested URL returned
+          # error: 618`, and each passed when rerun on the same commit. Which
+          # URL it was the log did not say, so a failure now names it. The
+          # status is not one curl retries by default, hence
+          # --retry-all-errors. A retry cannot let a bad file in: verify
+          # still checks every download against tool-checksums.txt.
+          fetch() { # fetch <url> <file>
+            curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors "$1" -o "$2" || {
+              echo "::error::download failed after retries: $1"
+              exit 1
+            }
+          }
+
           sc_file="shellcheck-${SHELLCHECK_VERSION}.${sc_os}.${sc_arch}.tar.xz"
-          curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${sc_file}" -o "$sc_file"
+          fetch "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${sc_file}" "$sc_file"
           verify "$sc_file" "$sc_file"
           tar -xJf "$sc_file" --strip-components=1 -C /usr/local/bin "shellcheck-${SHELLCHECK_VERSION}/shellcheck"
 
           fmt_file="shfmt_${SHFMT_VERSION}_${fmt_os}_${fmt_arch}"
-          curl -fsSL "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/${fmt_file}" -o "$fmt_file"
+          fetch "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/${fmt_file}" "$fmt_file"
           verify "$fmt_file" "$fmt_file"
           install -m 755 "$fmt_file" /usr/local/bin/shfmt
 
           # taplo ships a bare gzipped binary rather than an archive, and spells
           # its architectures the way shellcheck does, so sc_arch covers it.
           tp_file="taplo-${sc_os}-${sc_arch}.gz"
-          curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/${tp_file}" -o "$tp_file"
+          fetch "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/${tp_file}" "$tp_file"
           verify "$tp_file" "$tp_file"
           gunzip -c "$tp_file" > taplo
           install -m 755 taplo /usr/local/bin/taplo
@@ -122,7 +137,7 @@ jobs:
           # actionlint names its artifacts the same way shfmt does, so the same
           # os/arch pair covers both.
           al_file="actionlint_${ACTIONLINT_VERSION}_${fmt_os}_${fmt_arch}.tar.gz"
-          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${al_file}" -o "$al_file"
+          fetch "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${al_file}" "$al_file"
           verify "$al_file" "$al_file"
           tar -xzf "$al_file" -C /usr/local/bin actionlint
 
@@ -131,14 +146,14 @@ jobs:
           # checksum mismatch.
           zz_file="zizmor-aarch64-apple-darwin.tar.gz"
           [ "$sc_arch" = aarch64 ] || { echo "::error::no zizmor artifact recorded for $sc_arch"; exit 1; }
-          curl -fsSL "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/${zz_file}" -o "$zz_file"
+          fetch "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/${zz_file}" "$zz_file"
           verify "$zz_file" "$zz_file"
           tar -xzf "$zz_file" -C /usr/local/bin zizmor
 
           # gitleaks names its artifacts like actionlint and shfmt, so the same
           # os/arch pair covers it.
           gl_file="gitleaks_${GITLEAKS_VERSION}_${fmt_os}_${fmt_arch}.tar.gz"
-          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${gl_file}" -o "$gl_file"
+          fetch "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${gl_file}" "$gl_file"
           verify "$gl_file" "$gl_file"
           tar -xzf "$gl_file" -C /usr/local/bin gitleaks
 
@@ -156,7 +171,7 @@ jobs:
           # writable on this image but /usr/local itself is not, and none of
           # this warrants sudo. Only the symlink needs to be on PATH.
           gt_file="ghostty-${GHOSTTY_VERSION}-macos-universal.zip"
-          curl -fsSL "https://release.files.ghostty.org/${GHOSTTY_VERSION}/ghostty-macos-universal.zip" -o "$gt_file"
+          fetch "https://release.files.ghostty.org/${GHOSTTY_VERSION}/ghostty-macos-universal.zip" "$gt_file"
           verify "$gt_file" "$gt_file"
           unzip -q "$gt_file" -d "$RUNNER_TEMP/ghostty"
           ln -sf "$RUNNER_TEMP/ghostty/Ghostty.app/Contents/MacOS/ghostty" /usr/local/bin/ghostty
