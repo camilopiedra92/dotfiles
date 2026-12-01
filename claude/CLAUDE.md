@@ -186,6 +186,9 @@ Setup and lifecycle:
   for the reason its case predicts (a missing name proves only collection:
   stub it, rerun). A pass then guards existing behaviour, kept once that
   code broken by hand turns it red, or adds nothing: tighten or drop it.
+  Batching departs from Beck's Canon TDD, one test at a time: one red run, not
+  one per test, a trade chosen and not measured. Tests that need rewriting once
+  the first passes mean the story is too big: split it.
 - Then the simplest code that passes them, tests untouched: a wrong test is
   named with why, changed as its own step, and seen red on code broken by
   hand. Refactor on green, rerunning the tests it touches each step.
