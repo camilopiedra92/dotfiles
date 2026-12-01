@@ -7,6 +7,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:constitution-authoring
+  version: 1.2.1
 user-invocable: true
 disable-model-invocation: false
 ---
