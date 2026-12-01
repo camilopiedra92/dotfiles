@@ -126,17 +126,13 @@ FAKE
     echo "sdd-init does not install the constitution-authoring preset"
     return 1
   }
-  grep -q "^PRESET_STORY_WORKERS_URL=https://github.com/[^/]*/spec-kit-preset-story-workers/" bin/sdd-init.sh || {
-    echo "sdd-init does not install the story-workers preset"
-    return 1
-  }
   diff -u "$tmp/want" "$tmp/calls" || return 1
   [ "$(git -C "$repo" diff-tree --no-commit-id --name-only -r HEAD | sort | tr '\n' ' ')" = \
     ".claude/skills/speckit-tasks/SKILL.md .specify/memory/constitution.md " ] || {
-    echo "the commit holds something else:"
-    git -C "$repo" show --stat HEAD
-    return 1
-  }
+      echo "the commit holds something else:"
+      git -C "$repo" show --stat HEAD
+      return 1
+    }
   git -C "$repo" status --porcelain | grep -qx '?? notes.txt' || {
     echo "an unrelated file did not stay out of the commit"
     return 1
@@ -181,20 +177,25 @@ FAKE
     echo "called specify over an existing .specify/"
     return 1
   }
-  # Its hint is a command per preset the user can paste: update for one the
-  # repo has, add for one it does not have yet.
-  mkdir -p "$repo/.specify/presets/constitution-authoring"
-  rm -rf "$repo/.specify/presets/story-workers"
-  out=$(run) || true
+  # Its hint is a command per preset the user can paste: add for one the repo
+  # does not have yet, update for one it has.
   ca=$(sed -n 's/^PRESET_CONSTITUTION_AUTHORING_URL=//p' bin/sdd-init.sh)
-  sw=$(sed -n 's/^PRESET_STORY_WORKERS_URL=//p' bin/sdd-init.sh)
-  if ! grep -qF "specify preset update constitution-authoring --from $ca" <<< "$out" ||
-    ! grep -qF "specify preset add --from $sw" <<< "$out"; then
-    echo "the hint is not update for an installed preset and add for a missing one: $out"
+  rm -rf "$repo/.specify/presets/constitution-authoring"
+  out=$(run) || true
+  if ! grep -qF "specify preset add --from $ca" <<< "$out" ||
+    grep -qF "specify preset update" <<< "$out"; then
+    echo "the hint is not add, and only add, for a missing preset: $out"
     return 1
   fi
-  # Then a commit: an update left uncommitted outside the feature directory
-  # sends story-workers' next run to core (its v0.2.0 README, Install).
+  mkdir -p "$repo/.specify/presets/constitution-authoring"
+  out=$(run) || true
+  if ! grep -qF "specify preset update constitution-authoring --from $ca" <<< "$out" ||
+    grep -qF "specify preset add" <<< "$out"; then
+    echo "the hint is not update, and only update, for an installed preset: $out"
+    return 1
+  fi
+  # Then a commit, as init's own files are: the presets are what makes the
+  # workflow the same on every checkout.
   if ! grep -qF 'git add .specify .claude/skills && git commit -m "Update Spec Kit presets"' <<< "$out"; then
     echo "the hint does not end with the commit to paste: $out"
     return 1
@@ -256,9 +257,9 @@ FAKE
   : > "$tmp/calls"
   PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" HEAD_SHA=abc123 WATCH_EXIT=0 CHECKS_EXIT=0 \
     BUCKETS='[{"bucket":"pass"}]' bin/merge-on-green.sh 7 -R o/r --rebase > /dev/null 2>&1 || {
-    echo "refused -R o/r"
-    return 1
-  }
+      echo "refused -R o/r"
+      return 1
+    }
   if grep -v -- '-R o/r' "$tmp/calls" | grep -q .; then
     echo "a call went out without -R o/r:"
     cat "$tmp/calls"

@@ -598,10 +598,10 @@ STUB
     for run in 1 2; do
       HOME="$home" DOTFILES="$PWD" CALLS="$tmp/calls" KNOWN="$tmp/known" SCOPES="$tmp/scopes" \
         LOGIN="$tmp/login" PATH="$tmp/bin:$PATH" bash -euo pipefail "$steps" > "$tmp/out" 2>&1 || {
-        echo "$start: run $run failed"
-        cat "$tmp/out"
-        return 1
-      }
+          echo "$start: run $run failed"
+          cat "$tmp/out"
+          return 1
+        }
     done
     local logins refreshes
     logins=$(grep -c '^auth login' "$tmp/calls")
@@ -635,10 +635,10 @@ STUB
     grep -q '^ssh-key add .*--type authentication' "$tmp/calls" &&
       grep -q '^ssh-key add .*--type signing' "$tmp/calls" &&
       [ "$(grep -c '^ssh-key add' "$tmp/calls")" -eq 2 ] || {
-      echo "$start: expected one add per type (authentication + signing), once"
-      cat "$tmp/calls"
-      return 1
-    }
+        echo "$start: expected one add per type (authentication + signing), once"
+        cat "$tmp/calls"
+        return 1
+      }
     [ "$(grep -c signingkey "$home/.config/git/config.local")" -eq 1 ] || {
       echo "$start: signingkey missing or duplicated"
       return 1
@@ -763,10 +763,10 @@ STUB
   for run in 1 2; do
     HOME="$tmp/home" CALLS="$tmp/calls" LOADED="$tmp/loaded" PATH="$tmp/bin:$PATH" \
       bash -euo pipefail "$steps" > "$tmp/out" 2>&1 || {
-      echo "run $run failed"
-      cat "$tmp/out"
-      return 1
-    }
+        echo "run $run failed"
+        cat "$tmp/out"
+        return 1
+      }
   done
   [ "$(grep -c '^bootstrap ' "$tmp/calls")" -eq 1 ] || {
     echo "expected the agent bootstrapped once across two runs"
@@ -796,10 +796,10 @@ STUB
   touch "$tmp/loaded"
   HOME="$tmp/home" CALLS="$tmp/calls" LOADED="$tmp/loaded" PATH="$tmp/bin:$PATH" \
     bash -euo pipefail "$steps" > "$tmp/out" 2>&1 || {
-    echo "run against a loaded service failed"
-    cat "$tmp/out"
-    return 1
-  }
+      echo "run against a loaded service failed"
+      cat "$tmp/out"
+      return 1
+    }
   ! grep -q '^bootstrap ' "$tmp/calls" || {
     echo "bootstrapped a service launchd already reported as loaded"
     cat "$tmp/calls"
