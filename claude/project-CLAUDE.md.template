@@ -11,7 +11,10 @@ this project needs that no one would guess. This is the section that pays for
 the file. Never describe a command; write it. The checks are the one command
 CI runs, named here in one line, never its steps copied: renta kept the steps
 in CLAUDE.md, CI and a doc, and by 2026-10-06 the doc's list lacked the ruff
-step CI had gained.>
+step CI had gained. If that command takes more than about half a minute on
+this machine, name a fast one beside it: the same command with the
+long-running tests deselected by a marker or a flag, never a second script.
+`/feature-cadence` says when each one runs.>
 
 ## Toolchain
 
