@@ -105,7 +105,7 @@ taught. A mid-build finding that changes route or wait stops work and is said.
   feature, command, script, new skill, or check logic the project writes), a
   changed interface or a choice later work builds on: `/speckit-specify` to
   `/speckit-converge`, by the `feature-cadence` preset that `sdd-init`
-  installs. What stays open at the close comes to me as a list.
+  installs.
 - Domain or money logic, a contract something external consumes, or work across
   more than three or four modules adds `/speckit-clarify` before the plan,
   `/speckit-checklist` after it and `/speckit-analyze` before implementing. A
