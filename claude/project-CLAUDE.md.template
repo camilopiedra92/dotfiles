@@ -11,7 +11,11 @@ this project needs that no one would guess. This is the section that pays for
 the file. Never describe a command; write it. The checks are the one command
 CI runs, named here in one line, never its steps copied: renta kept the steps
 in CLAUDE.md, CI and a doc, and by 2026-10-06 the doc's list lacked the ruff
-step CI had gained.>
+step CI had gained. Where that command takes more than about half a
+minute, name a fast one beside it: everything but the long-running tests. The
+fast one runs after each step and at a story's close; the full one at a
+feature's or direct change's close and in CI. ha ran 109 s per story close
+on 2026-10-22, 105 of them one file.>
 
 ## Toolchain
 
