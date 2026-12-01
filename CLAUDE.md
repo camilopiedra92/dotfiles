@@ -16,6 +16,11 @@ global instructions file linked into `~/.claude/`, not this project's.
 
 @.specify/memory/constitution.md
 
+## Decisions
+
+`docs/decisions/` holds the decisions later features would otherwise reopen.
+Read the matching one before proposing anything in its area.
+
 ---
 
 When something here stops being true, correct it in the same commit that made

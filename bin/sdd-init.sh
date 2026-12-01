@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts Spec Kit into the current repository with the constitution-authoring
-# and story-workers presets, as one commit of its own.
+# preset, as one commit of its own.
 #
 # Usage:  sdd-init        from the root of the repository, at its first feature
 #
@@ -13,14 +13,11 @@
 # from the tag's archive: each repo then holds a copy of a known version under
 # .specify/presets/, and moving one on is `specify preset update <id> --from
 # <newer tag's zip>`, then a commit. The URLs below are the versions new repos get.
-# story-workers appends to core speckit-implement: each phase to
-# a Sonnet worker, the main session verifying; released on the owner's
-# acceptance, not on a measured saving (its README, "The owner's decision").
+# No story-workers: docs/decisions/0001-no-model-routing.md.
 set -euo pipefail
 
 PRESET_CONSTITUTION_AUTHORING_URL=https://github.com/camilopiedra92/spec-kit-preset-constitution-authoring/archive/refs/tags/v1.2.1.zip
-PRESET_STORY_WORKERS_URL=https://github.com/camilopiedra92/spec-kit-preset-story-workers/archive/refs/tags/v0.2.0.zip
-presets=("$PRESET_CONSTITUTION_AUTHORING_URL" "$PRESET_STORY_WORKERS_URL")
+presets=("$PRESET_CONSTITUTION_AUTHORING_URL")
 
 top=$(git rev-parse --show-toplevel 2> /dev/null) || {
   echo "sdd-init: not inside a git repository" >&2
@@ -45,8 +42,7 @@ if [ -e .specify ]; then
       echo "          specify preset add --from $url" >&2
     fi
   done
-  # Committed, as init's own files are: from story-workers v0.2.0, a change left
-  # uncommitted outside the feature directory sends the next run to core.
+  # Committed, as init's own files are.
   echo '          git add .specify .claude/skills && git commit -m "Update Spec Kit presets"' >&2
   exit 1
 fi
@@ -72,5 +68,5 @@ done
 # init's closing advice says about .claude/: that advice is about credentials,
 # and the skills are what makes the workflow the same on every checkout.
 git add .specify .claude/skills
-git commit -q -m "Initialize Spec Kit with the constitution-authoring and story-workers presets"
+git commit -q -m "Initialize Spec Kit with the constitution-authoring preset"
 echo "sdd-init: committed. Next: /speckit-constitution"
