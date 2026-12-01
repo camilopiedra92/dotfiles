@@ -71,9 +71,8 @@ so; an empty list is a valid result.
 Each background task still running gets the choice the user made in step 2:
 it finishes on its own, it is stopped, or it is stopped and its command is
 handed over for a terminal of their own, so no two copies run. A merge
-waiting on CI follows the global CLAUDE.md's merge rule, which is not
-restated here. Nothing keeps running after the session without the user
-knowing.
+waiting on CI follows "Ready is not merged" in the global CLAUDE.md. Nothing
+keeps running after the session without the user knowing.
 
 Close the loose ends marked in step 2 and write the agreed learnings.
 Commit and push following each repo's own rules and the global ones: a
