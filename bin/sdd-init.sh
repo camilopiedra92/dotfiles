@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts Spec Kit into the current repository with the constitution-authoring
-# preset, as one commit of its own.
+# and feature-cadence presets, as one commit of its own.
 #
 # Usage:  sdd-init        from the root of the repository, at its first feature
 #
