@@ -76,8 +76,8 @@ write to you in Spanish, which I sometimes will: my language is not the file's.
   when and how it was observed, and say "not tested" or "pending" when it was
   not — those are valid states, and a plan's expectation written as a finding
   is not. The reader cannot tell the two apart, and will build on either.
-- The reviewer is never the writer: `/code-review`, or a context that never saw
-  the work, given spec and diff: correctness, not style; tests cut or weakened.
+- The one who reviews cannot be the one who wrote: use `/code-review`, or
+  another context that never saw the work. A re-read finds only the typos.
 - The review comes before the PR is ready: if CI only runs on pull requests,
   open it as a draft and mark it ready once the review is back.
 - Ready is not merged: a PR merges only on green CI, for the commit that was
@@ -103,13 +103,12 @@ taught. A mid-build finding that changes route or wait stops work and is said.
 - Short path, any size: new or changed behaviour other than a bug fix (a
   feature, command, script, new skill, or check logic the project writes), a
   changed interface or a choice later work builds on: `/speckit-specify` to
-  `/speckit-implement`, tests first for stories with logic. A story closes
-  with the fast checks, plus a fresh review if later stories build on it;
-  the feature with the full ones and any mutation check. Then a fresh context
-  runs `/speckit-converge`, the implementer builds what it appends, and a
-  fresh context reviews the whole diff, once. The implementer fixes what is
-  above LOW; a fix, then or later, gets a fresh check of its finding and what
-  it touched, nothing new. LOWs and what stays open come to me as a list.
+  `/speckit-implement`, tests first for stories with logic; a story closes
+  with its checks and any mutation check. At the close a fresh context runs
+  `/speckit-converge`, the implementer builds what it appends, then a fresh
+  context reviews the whole diff, once. The implementer fixes what is above
+  LOW; a fix, then or later, gets a fresh check of its finding and what it
+  touched, nothing new. LOWs and what stays open come to me as a list.
 - Domain or money logic, a contract something external consumes, or work across
   more than three or four modules adds `/speckit-clarify` before the plan,
   `/speckit-checklist` after it and `/speckit-analyze` before implementing. A
@@ -184,14 +183,15 @@ Setup and lifecycle:
   project's constitution draws this line, its line applies there.
 - Cases first: the spec's acceptance scenarios, else the conversation; one
   found later is a new test task (Spec Kit) with its own red run first.
-- Tests precede the code: written after, they read its bugs as the spec. Run
-  them once before the code exists, per story or direct change; each must
-  fail for the reason its case predicts (a missing name proves only
-  collection: stub it, rerun). A pass stays only once code broken by hand
-  turns it red.
+- Tests come from the cases and precede the code: written after, they read its
+  bugs as the spec. Run them once before the code exists — per story's test
+  tasks or per direct change, not per case or tool call — and check each fails
+  for the reason its case predicts (a missing name proves only collection:
+  stub it, rerun). A pass then guards existing behaviour, kept once that
+  code broken by hand turns it red, or adds nothing: tighten or drop it.
 - Then the simplest code that passes them, tests untouched: a wrong test is
-  named with why, changed as its own step and seen red on broken code. Refactor
-  on green; each step reruns the fast checks the project names, else all.
+  named with why, changed as its own step, and seen red on code broken by
+  hand. Refactor on green, rerunning the tests it touches each step.
 
 When you finish, tell me what actually happened: if a test fails, show me the
 output; if you left something half done, say so. I prefer an uncomfortable
