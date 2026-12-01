@@ -16,9 +16,11 @@ constitution wins.
   always `with review`: every story builds on it. For example:
   `- [ ] T020 [US2] Close US2 without review`, or, with no story label,
   `- [ ] T009 Close the foundational phase with review`.
-- **A close task for the feature.** After the final phase comes
-  `- [ ] T0nn Close the feature`, with no story label. The tasks converge
-  appends at that close land below it, and belong to it.
+- **A close task for the feature.** After the final phase, before the
+  sections that follow the phases (dependencies, strategy, notes), comes
+  `- [ ] T0nn Close the feature`, with no story label. The convergence phase
+  that converge appends at the end of the file during that close belongs to
+  it: `/speckit-implement` sorts it there.
 - A close task names no file: it is the one exception to the file path the
   checklist format above asks of every task.
 

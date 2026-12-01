@@ -7,7 +7,7 @@ schema_version: "1.0"
 preset:
   id: "feature-cadence"
   name: "Feature cadence"
-  version: "1.0.1"
+  version: "1.0.2"
   description: "What runs when in a Spec Kit feature: the owner's approval of spec and plan, tests first per story, checks per task, story and feature, one fresh review at the close, and findings that end"
   author: "camilopiedra92"
   repository: "https://github.com/camilopiedra92/spec-kit-preset-feature-cadence"
