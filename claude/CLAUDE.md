@@ -76,9 +76,8 @@ write to you in Spanish, which I sometimes will: my language is not the file's.
   when and how it was observed, and say "not tested" or "pending" when it was
   not — those are valid states, and a plan's expectation written as a finding
   is not. The reader cannot tell the two apart, and will build on either.
-- The one who reviews cannot be the one who wrote. Re-reading your own diff in
-  the context that produced it finds the typos and none of the assumptions;
-  what is needed is a different context, not a particular tool.
+- The one who reviews cannot be the one who wrote: use `/code-review`, or
+  another context that never saw the work. A re-read finds only the typos.
 - The review comes before the PR is ready: if CI only runs on pull requests,
   open it as a draft and mark it ready once the review is back.
 - Ready is not merged: a PR merges only on green CI, for the commit that was
@@ -104,11 +103,12 @@ taught. A mid-build finding that changes route or wait stops work and is said.
 - Short path, any size: new or changed behaviour other than a bug fix (a
   feature, command, script, new skill, or check logic the project writes), a
   changed interface or a choice later work builds on: `/speckit-specify` to
-  `/speckit-implement`, tests first for stories with logic; each story closes
-  with the suite, the mutation check (if any) on its code and a fresh review.
-  The feature closes with one fresh-context pass, never the implementer's:
-  `/speckit-converge` plus a review of the whole diff, repeated after the
-  fixes until nothing is above LOW; the implementer builds what it appends.
+  `/speckit-implement`, tests first for stories with logic; a story closes
+  with the suite and any mutation check on its code. The feature closes in a
+  fresh context, never the implementer's: `/speckit-converge` and one review
+  of the whole diff. A second fresh context checks only that each fix closed
+  its finding and broke nothing; what is left comes to me as a list to fix,
+  defer or dismiss. No third round.
 - Domain or money logic, a contract something external consumes, or work across
   more than three or four modules adds `/speckit-clarify` before the plan,
   `/speckit-checklist` after it and `/speckit-analyze` before implementing. A
