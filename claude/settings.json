@@ -4,6 +4,7 @@
   "theme": "dark-ansi",
   "tui": "fullscreen",
   "outputStyle": "Concise",
+  "model": "opus",
   "fallbackModel": [
     "sonnet"
   ],
