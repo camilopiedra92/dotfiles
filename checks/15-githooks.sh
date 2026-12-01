@@ -186,6 +186,15 @@ STUB
       return 1
     }
   }
+  # staged_is <case> <paths, space-separated, in git's order>: what git
+  # reported staged in the judging tree on the last run, which is what
+  # --staged selects sections from.
+  staged_is() {
+    [ "$(tr '\n' ' ' < "$STAGED" | sed 's/ $//')" = "$2" ] || {
+      echo "$1: the judging tree reports staged \"$(tr '\n' ' ' < "$STAGED")\", not \"$2\""
+      return 1
+    }
+  }
   # Contents, modification times to the nanosecond, untracked files and the
   # stash list; with "index", also the index's entries and HEAD, which only a
   # refused commit must leave alone. Entries, not the file's bytes: git itself
@@ -291,6 +300,24 @@ STUB
     return 1
   fi
   echo ok3 > "$repo/verdict"
+  out=$(commit -m paths verdict) || {
+    echo "commit <paths>: refused a passing commit: $out"
+    return 1
+  }
+  staged_is "commit <paths>" verdict || return 1
+
+  # An intent-to-add entry (`git add -N`) is not part of the commit, so it is
+  # neither in the judging tree nor staged there.
+  echo "REJ""ECT" > "$repo/ita"
+  g add -N ita
+  echo ok3b > "$repo/verdict"
+  g add verdict
+  out=$(commit -m ita) || {
+    echo "intent-to-add: refused a commit whose staged content passes: $out"
+    return 1
+  }
+  staged_is "intent-to-add" verdict || return 1
+  g rm -q --cached ita && rm "$repo/ita"
 
   # A linked worktree's commit is judged on that worktree's index.
   g worktree add -q "$tmp/linked" 2> /dev/null || return 1
@@ -306,6 +333,7 @@ STUB
     echo "linked worktree: refused a passing commit: $out"
     return 1
   }
+  staged_is "linked worktree" verdict || return 1
 
   # Interrupted: the stub sends TERM to the process that started it.
   if out=$(HANG=1 commit --allow-empty -m interrupted); then
@@ -330,6 +358,7 @@ STUB
     echo "split index: refused a passing commit: $out"
     return 1
   }
+  staged_is "split index" verdict || return 1
   g config core.splitIndex false
   g update-index --no-split-index
 
@@ -353,6 +382,16 @@ STUB
     echo "shallow clone: refused a passing commit: $out"
     return 1
   }
+  staged_is "shallow clone" verdict || return 1
+  # Its linked worktree: the shallow list lives in the common directory, not
+  # in the worktree's own.
+  git -C "$tmp/shallow" worktree add -q "$tmp/shallow-linked" 2> /dev/null || return 1
+  echo ok8 > "$tmp/shallow-linked/verdict"
+  git -C "$tmp/shallow-linked" add verdict
+  out=$(CWD="$tmp/shallow-linked" commit -m shallow-linked) || {
+    echo "shallow clone, linked worktree: refused a passing commit: $out"
+    return 1
+  }
 
   # A first commit has no HEAD.
   git init -q "$tmp/first"
@@ -363,6 +402,7 @@ STUB
     echo "first commit: refused a passing first commit: $out"
     return 1
   }
+  staged_is "first commit" "check.sh verdict" || return 1
 
   # A check.sh that is gone from the commit is a gate that cannot run.
   g rm -q check.sh

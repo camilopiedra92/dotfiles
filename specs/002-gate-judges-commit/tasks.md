@@ -31,7 +31,7 @@ the whole suite and a fresh-context review.
 
 - [x] T010 Say in `docs/checks.md` that the hook judges the commit in a throwaway tree, and why
 - [x] T011 Time a gated commit against T001's baseline (SC-003)
-- [ ] T012 Fresh-context review of the whole diff; then `/speckit-converge` until a pass finds nothing above LOW
+- [x] T012 Fresh-context review of the whole diff; then `/speckit-converge` until a pass finds nothing above LOW
 
 ## Phase 6: Convergence
 
@@ -41,3 +41,4 @@ the whole suite and a fresh-context review.
 - [x] T016 Say HEAD is the current HEAD (what `--amend` replaces), and that gitleaks now scans HEAD's history only, in `githooks/pre-commit`, `docs/checks.md` and research R1 per Constitution VI (partial)
 - [x] T017 Bring spec Assumptions, research R5 and T006's wording in line with what was built (contradicts)
 - [x] T018 Rebase onto `main` after 004 and 006: run the gate with `--staged` in the judging tree, drop `this_repo_git`/`THIS_INDEX` and their tests, and make `pre_commit_gate` require the commit's paths as the staged list (research R6)
+- [x] T019 Fix the T012 review of the rebase: a section file declared by itself, the index as parent tree plus staged diff (intent-to-add), the shallow list from the common directory, staged-list assertions on every passing commit; say the --amend and lock-path limits (research R6)

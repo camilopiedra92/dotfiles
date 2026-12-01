@@ -217,7 +217,7 @@ SECTIONS=(checks/*.sh)
 # section runs. The staged list goes through a file because it is
 # NUL-separated, which a command substitution cannot hold.
 select_staged() {
-  local list status path i p hit
+  local list status path i p hit self
   list=$(exec 9>&- && mktemp) || {
     echo "check.sh: cannot create a temporary file for the staged paths" >&2
     return 1
@@ -231,6 +231,7 @@ select_staged() {
     [ -n "${COVERS[i]}" ] || PICKED[i]=1
   done
   while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+    self=0
     case "$path" in
       check.sh | githooks/* | checks/lib/*)
         ALL="$path is staged"
@@ -249,14 +250,17 @@ select_staged() {
           ALL="$path is staged"
           break
         fi
-        # The section itself, and below, whatever declares it as a path.
+        # The section itself, and below, whatever declares it as a path. A
+        # section file is declared by itself, so it never counts as an
+        # undeclared path under checks/ below.
         PICKED[hit]=1
+        self=1
         ;;
     esac
     # Globbing is off while the patterns are split: `macos/*` expanded
     # against the tree would name only the files there now, and a staged
     # deletion would match nothing.
-    hit=0
+    hit=$self
     set -f
     for i in "${!SECTIONS[@]}"; do
       # shellcheck disable=SC2086  # split on purpose, globbing off

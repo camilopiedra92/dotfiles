@@ -18,11 +18,15 @@ set -uo pipefail
 # gitleaks still reads the history and the staged diff. The current HEAD is
 # the new commit's parent, except under --amend, where it is the commit being
 # replaced: a hook cannot tell the two apart, and the hook before this one
-# judged an amend the same way. gitleaks now reads HEAD's history only, not
-# every local branch and the stash as it did from the working tree; that is
-# the history the commit joins, and what CI scans. The index is rebuilt from
-# its entries, so a split index, a sparse checkout's skip-worktree entries
-# and a shallow clone's cut-off history all reach the checks. Nothing is
+# judged an amend the same way. So under --amend --staged selects only what
+# changed against the commit being replaced, not everything that commit
+# holds: amending a commit made with --no-verify does not check it whole
+# (CI does). gitleaks now reads HEAD's history only, not every local branch
+# and the stash as it did from the working tree; that is the history the
+# commit joins, and what CI scans. The index is rebuilt as the parent's tree
+# plus the staged diff (build_tree says why), so a split index, a sparse
+# checkout's skip-worktree entries and a shallow clone's cut-off history all
+# reach the checks, and an intent-to-add entry does not. Nothing is
 # written to this repository, its working tree or its index. A stash-and-restore around
 # the working tree, as the pre-commit framework does, was the alternative:
 # it rewrites files under the editor, and an interruption or a conflicting
@@ -33,6 +37,10 @@ case "$index" in /*) ;; *) index="$PWD/$index" ;; esac
 gitdir=$(git rev-parse --absolute-git-dir) || exit 1
 objects=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)/objects
 parent=$(git rev-parse -q --verify HEAD) || parent=''
+# The shallow list lives in the common directory, which a linked worktree's
+# own git directory is not: --git-path resolves it to the right one.
+shallow=$(git rev-parse --git-path shallow) || exit 1
+case "$shallow" in /*) ;; *) shallow="$PWD/$shallow" ;; esac
 
 # Git hands a hook GIT_INDEX_FILE, and GIT_DIR from a linked worktree; left
 # set, the throwaway tree's own git calls would write this index or reach
@@ -54,16 +62,31 @@ build_tree() {
   git -C "$tree" config core.fsmonitor false || return 1
   # A shallow clone's history stops at the commits listed here; without the
   # list, walking it (gitleaks does) fails on the first missing parent.
-  if [ -f "$gitdir/shallow" ]; then
-    cp "$gitdir/shallow" "$tree/.git/shallow" || return 1
+  if [ -f "$shallow" ]; then
+    cp "$shallow" "$tree/.git/shallow" || return 1
   fi
   if [ -n "$parent" ]; then
     git -C "$tree" update-ref --no-deref HEAD "$parent" || return 1
   fi
-  # The entries, not the file: with core.splitIndex the file is only the
-  # split part, and the shared part lives beside it in this repository.
-  GIT_INDEX_FILE=$index git --git-dir="$gitdir" ls-files -s -z |
-    git -C "$tree" update-index -z --index-info || return 1
+  # The commit is its parent's tree plus what is staged, so the index is
+  # rebuilt as exactly that: read-tree of the parent, then each staged change
+  # from `diff --cached --raw`. Not a copy of the file: with core.splitIndex
+  # it is only the split part. Not its entries (`ls-files -s`): those include
+  # intent-to-add entries (`git add -N`), which the commit leaves out and
+  # `diff --cached` does too. Not `write-tree`: it takes the index lock,
+  # which the running `git commit` holds. Skip-worktree entries come in
+  # through the parent's tree or the diff, and are checked out like the rest.
+  if [ -n "$parent" ]; then
+    git -C "$tree" read-tree "$parent" || return 1
+  fi
+  local meta path mode sha
+  GIT_INDEX_FILE=$index git --git-dir="$gitdir" diff --cached --raw -z --no-abbrev --no-renames |
+    while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+      # meta is ":<old mode> <new mode> <old sha> <new sha> <status>"; a
+      # deletion has mode 0, which --index-info reads as "remove".
+      read -r _ mode _ sha _ <<< "$meta"
+      printf '%s %s\t%s\0' "$mode" "$sha" "$path"
+    done | git -C "$tree" update-index -z --index-info || return 1
   git -C "$tree" checkout-index -a -f -u
 }
 if ! build_tree; then

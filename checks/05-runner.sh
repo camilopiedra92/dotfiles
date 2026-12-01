@@ -188,6 +188,18 @@ staged_review_findings() {
   runner_run "$tmp/r" --staged
   expect_ran "section body edit" "a b c" || return 1
 
+  # A section file is declared by itself: with no section declaring section
+  # files, its body edit selects it and what declares nothing, not every
+  # section as an undeclared checks/ path would. A repository of its own: the
+  # cases below rely on 20-b's declaration as the fixture writes it.
+  runner_repo "$tmp/u"
+  sed -i '' 's| checks/\[0-9\]\[0-9\]-\*\.sh||' "$tmp/u/checks/20-b.sh"
+  git -C "$tmp/u" -c user.name=t -c user.email=t@t commit -q -am "nothing declares sections"
+  printf 'check "a also" true\n' >> "$tmp/u/checks/10-a.sh"
+  git -C "$tmp/u" add checks/10-a.sh
+  runner_run "$tmp/u" --staged
+  expect_ran "section body edit, undeclared" "a c" || return 1
+
   # A declaration change inside a diff far larger than a pipe buffer: a
   # `git diff | grep -q` dies of SIGPIPE under pipefail and misses it. In
   # 20-b, because there "a declaration changed" (every section) and "a body

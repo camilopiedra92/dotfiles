@@ -45,7 +45,11 @@ the index git hands it — a repository borrowing this one's objects, with the
 current `HEAD` as its own so gitleaks still reads the history the commit joins
 (only that history: not other branches or the stash, as CI) — runs `check.sh`
 there and removes it. Under `--amend` that `HEAD` is the commit being
-replaced, which a hook cannot tell apart. Run in the working tree, an unstaged edit refused a good
+replaced, which a hook cannot tell apart. So under `--amend`, `--staged`
+selects only what changed against the commit being replaced: amending a
+commit made with `--no-verify` does not check it whole, CI does. A run waiting
+for the lock while a commit is being judged names the throwaway tree as the
+other run's path, not this repository. Run in the working tree, an unstaged edit refused a good
 commit and a bad staged change passed behind a clean working copy (both seen
 2026-10-12). Stashing the unstaged changes around the run, as the pre-commit
 framework does, was the alternative; it rewrites files under the editor and can

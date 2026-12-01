@@ -116,3 +116,27 @@ Rebased onto `main` at `950bb24` on 2026-12-01.
   started by hand with `GIT_INDEX_FILE` set. Rejected: only git sets it, for
   a hook, and every hook path now runs in the tree; keeping it would be a
   second way to read the commit, tested separately, for no caller.
+
+### R6, after the T012 review (2026-12-01)
+
+- **A section file is declared by itself.** Dropping
+  `checks/[0-9][0-9]-*.sh` from `80-git-guard` left every section file
+  undeclared, and `select_staged` sends an undeclared `checks/` path to
+  every section: any section edit ran the whole suite (measured by the
+  reviewer: 6 of 20 on `main`, all 20 here). `select_staged` now counts the
+  staged section as its own declaration; `05-runner` has the case with no
+  section declaring section files, seen red first.
+- **The index is the parent's tree plus the staged diff**, not
+  `ls-files -s`: that listed intent-to-add entries (`git add -N`) as empty
+  files, which the commit leaves out (FR-001). `write-tree` was the other
+  way and is out: it takes the index lock the running `git commit` holds
+  ("index.lock: File exists", git 2.56). The intent-to-add case and the
+  staged-list assertion on every passing commit were seen red first.
+- **The shallow list comes from `--git-path shallow`**: in a linked
+  worktree of a shallow clone it is in the common directory, and every
+  commit there was refused. Case added, seen red first.
+- **Accepted, and said in the hook and `docs/checks.md`**: under `--amend`
+  `--staged` selects against the commit being replaced, as 004 did in the
+  working tree; and a run waiting for 006's lock names the throwaway tree as
+  the other run's path. Passing the repository's path through for that line
+  would add an interface for a message.
