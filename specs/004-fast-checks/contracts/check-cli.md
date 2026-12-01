@@ -24,7 +24,9 @@ the commit on any non-zero exit, printing the checks' output and the
   functions are available to every section. They are not sections.
 - Each section runs in its own subshell with the runner's helpers (`check`,
   `skip`, `STRICT`, the colours, `this_repo_git`) and the shared helpers, and
-  nothing another section defines.
+  nothing another section defines. (`this_repo_git` was removed by
+  002-gate-judges-commit, research R6: the hook now hands `check.sh` a tree
+  whose own index is the commit.)
 
 ## Coverage declaration
 

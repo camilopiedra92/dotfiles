@@ -188,6 +188,18 @@ staged_review_findings() {
   runner_run "$tmp/r" --staged
   expect_ran "section body edit" "a b c" || return 1
 
+  # A section file is declared by itself: with no section declaring section
+  # files, its body edit selects it and what declares nothing, not every
+  # section as an undeclared checks/ path would. A repository of its own: the
+  # cases below rely on 20-b's declaration as the fixture writes it.
+  runner_repo "$tmp/u"
+  sed -i '' 's| checks/\[0-9\]\[0-9\]-\*\.sh||' "$tmp/u/checks/20-b.sh"
+  git -C "$tmp/u" -c user.name=t -c user.email=t@t commit -q -am "nothing declares sections"
+  printf 'check "a also" true\n' >> "$tmp/u/checks/10-a.sh"
+  git -C "$tmp/u" add checks/10-a.sh
+  runner_run "$tmp/u" --staged
+  expect_ran "section body edit, undeclared" "a c" || return 1
+
   # A declaration change inside a diff far larger than a pipe buffer: a
   # `git diff | grep -q` dies of SIGPIPE under pipefail and misses it. In
   # 20-b, because there "a declaration changed" (every section) and "a body
@@ -276,21 +288,6 @@ staged_paths_edge_cases() {
   git -C "$tmp/r" rm -q a/z
   runner_run "$tmp/r" --staged
   expect_ran "deleted path" "a c" || return 1
-
-  # The index read is the one being committed: git hands `commit -a` and
-  # `commit <path>` a temporary one, and check.sh keeps it as THIS_INDEX.
-  git -C "$tmp/r" reset -q --hard
-  echo two > "$tmp/r/b.txt"
-  echo two > "$tmp/r/a/x"
-  git -C "$tmp/r" add a/x
-  cp "$tmp/r/.git/index" "$tmp/other-index"
-  GIT_INDEX_FILE=$tmp/other-index git -C "$tmp/r" reset -q -- a/x
-  GIT_INDEX_FILE=$tmp/other-index git -C "$tmp/r" add b.txt
-  RC=0
-  OUT=$(cd "$tmp/r" && GIT_INDEX_FILE=$tmp/other-index ./check.sh --staged 2>&1) || RC=$?
-  RAN=$(printf '%s\n' "$OUT" | sed $'s/\033\\[[0-9;]*m//g' | sed -n 's/^  ok   \([a-z]\) ran$/\1/p' | tr '\n' ' ')
-  RAN=${RAN% }
-  expect_ran "commit index" "b c" || return 1
 
   # A staged list git cannot read: everything, and the run says why.
   git -C "$tmp/r" reset -q --hard
