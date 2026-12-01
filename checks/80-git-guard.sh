@@ -291,8 +291,7 @@ check "installing keeps hooks this repo does not own" install_preserves_foreign_
 # live file afterwards -- `/model` clearing `model` did exactly that, and drift.sh
 # reported nothing because it only looked at keys present on both sides. Run its
 # settings check against fixtures: one key missing from the live file, one
-# missing key the check excludes on purpose, one that matches, and a `model`
-# only the live file has, which is a session's choice and not drift.
+# missing key the check excludes on purpose, and one that matches.
 drift_reports_missing_settings() {
   local tmp fn out
   tmp=$(mktemp -d) || return 1
@@ -310,13 +309,13 @@ drift_reports_missing_settings() {
   }
 
   mkdir -p "$tmp/repo/claude" "$tmp/home/.claude"
-  echo '{"theme": "dark", "outputStyle": "Concise", "hooks": {}}' > "$tmp/repo/claude/settings.json"
-  echo '{"theme": "dark", "model": "fable"}' > "$tmp/home/.claude/settings.json"
+  echo '{"theme": "dark", "model": "opus", "hooks": {}}' > "$tmp/repo/claude/settings.json"
+  echo '{"theme": "dark"}' > "$tmp/home/.claude/settings.json"
 
   # shellcheck disable=SC2016  # expanded by the inner shell
   out=$(cd "$tmp/repo" && HOME="$tmp/home" bash -c '. "$1" && claude_settings_drift' _ "$fn") || return 1
-  [ "$out" = 'outputStyle: repo says "Concise", this machine does not set it' ] || {
-    echo "expected one line about outputStyle, got: ${out:-nothing}"
+  [ "$out" = 'model: repo says "opus", this machine does not set it' ] || {
+    echo "expected one line about model, got: ${out:-nothing}"
     return 1
   }
 }

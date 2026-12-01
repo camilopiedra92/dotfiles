@@ -288,10 +288,6 @@ LOCAL_ONLY = {
     # so it records choices made in sessions rather than a policy. The policy
     # -- no pinned effort -- is in docs/claude-settings.md.
     'modelSettings',
-    # Written by `/model` when a pick is saved as the default: a session's
-    # choice, as modelSettings is. The policy -- no pinned model, and which
-    # one to pick for what -- is in docs/claude-settings.md.
-    'model',
 }
 
 live_path = os.path.expanduser('~/.claude/settings.json')

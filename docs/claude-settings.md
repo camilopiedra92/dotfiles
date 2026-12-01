@@ -23,20 +23,24 @@ That file is strict JSON with no room for comments, so the reasoning lives here:
   for this reason, as a record of a choice made in a session rather than a
   policy. `max` is accepted by neither key: it is reached with `/effort`,
   `--effort` or `CLAUDE_CODE_EFFORT_LEVEL`.
-- **`model` is not declared here.** A pin in the repo would keep a newer
-  default from applying, the `effortLevel` argument again. `/model` writes the
-  key on this machine when a pick is saved as the default, and `drift.sh`
-  leaves it alone as it does `modelSettings`. The pick is made per session,
-  from the model-config docs (code.claude.com/docs/en/model-config, read
-  2026-12-01): Fable for "your hardest and longest-running tasks", which here
-  means a spec, a plan, a feature-close review or a diagnosis that has
-  resisted; the plan's default model for implementation and direct changes.
-  One session runs on one model (`docs/decisions/0001-no-model-routing.md`).
-  Not tested: no usage or quality measurement stands behind that split.
+- **`model` is not set, here or on the machine.** A saved model is a pin: it
+  keeps a newer default from applying, the `effortLevel` argument again.
+  `/model` with Enter writes the key to the live file as the default for
+  every new session, and `drift.sh` reports it. The picker's `s` key, or
+  `claude --model`, switches one session and saves nothing
+  (code.claude.com/docs/en/model-config, read 2026-12-01), and that is how a
+  session gets another model: Fable, which that page gives for "your hardest
+  and longest-running tasks", for a spec, a plan, a feature-close review or a
+  diagnosis that has resisted; the plan's default, Opus 5.5 on 2026-12-01,
+  for implementation and direct changes. One session runs on one model
+  (`docs/decisions/0001-no-model-routing.md`). Not tested: no usage or
+  quality measurement stands behind that split.
 - **`fallbackModel` is only `sonnet`.** Without a chain an overload is a
   stopped session rather than a slower one. `opus` is not in it because it is
-  the primary model: falling back to the model that is overloaded buys
-  nothing.
+  the default model: falling back to the model that is overloaded buys
+  nothing. A session switched to Fable therefore falls back straight to
+  Sonnet. The model-config page does not say what a chain does with an entry
+  equal to the running model, so `opus` was not added for that case.
 - **`autoUpdatesChannel` is `latest`, written out although it is the
   default.** It is a choice, made on 2026-10-05: new releases the day they
   ship, over `stable`'s week of delay and its skipping of releases with major
