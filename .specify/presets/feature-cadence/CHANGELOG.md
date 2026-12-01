@@ -6,6 +6,20 @@ All notable changes to this preset are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
+### Changed
+
+- The project's own rules now decide, under the constitution's principle IV
+  (1.2.0): which tests run after a task or a refactoring step, how a
+  regression test's failure is judged, and which code deserves a test. The
+  fragments name each as the project's, and keep 1.1.0's text as the default
+  for a project that states no such rule: every test exercising the changed
+  code; an assertion or the unhandled error named; logic of its own, not
+  wiring, getters, wrappers or one-line delegations. A regression test's own
+  import, collection or syntax error is never a reproduction. Deferral at the
+  feature's start judges the failure as its reproduction was.
+
 ## [1.1.0] - 2026-12-01
 
 ### Changed

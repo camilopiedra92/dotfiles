@@ -17,7 +17,7 @@
 set -euo pipefail
 
 PRESET_CONSTITUTION_AUTHORING_URL=https://github.com/camilopiedra92/spec-kit-preset-constitution-authoring/archive/refs/tags/v1.2.1.zip
-PRESET_FEATURE_CADENCE_URL=https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.1.0.zip
+PRESET_FEATURE_CADENCE_URL=https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.2.0.zip
 presets=("$PRESET_CONSTITUTION_AUTHORING_URL" "$PRESET_FEATURE_CADENCE_URL")
 
 top=$(git rev-parse --show-toplevel 2> /dev/null) || {

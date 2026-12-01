@@ -5,8 +5,10 @@ that it contradicts; where the project's constitution says otherwise, the
 constitution wins.
 
 - **The test list, one case at a time.** This replaces "Tests are OPTIONAL"
-  above. A story with logic of its own — a branch, a computation, a parse, a
-  state change — is laid out as its test list: each of its acceptance
+  above. A story whose code deserves a test — by the project's own rules, or,
+  when the project states none, by default: logic of its own, such as a
+  branch, a computation, a parse or a state change, and not wiring, getters,
+  wrappers or one-line delegations — is laid out as its test list: each of its acceptance
   scenarios becomes a test task, whose path is the test file, immediately
   followed by the implementation task that makes it pass, whose path is the
   code. Writing every test before any passes is what Kent Beck's Canon TDD
@@ -21,10 +23,9 @@ constitution wins.
   example says it has none: a pair runs in order and before the next. Phases
   run one after another, as `/speckit-implement` runs them: leave out the
   template's lines on starting or working stories in parallel. The Foundational phase, when it holds
-  logic of its own, is laid out the same way: its cases are the behaviours the
-  stories need from it, taken from the spec and the plan. A story that is
-  only wiring gets no test tasks, and neither do getters, wrappers or one-line
-  delegations.
+  such code, is laid out the same way: its cases are the behaviours the
+  stories need from it, taken from the spec and the plan. A story whose code
+  deserves no test by that same measure gets no test tasks.
 - **A close task per story.** Each story's phase ends with a close task,
   marked `with review` when later stories build on it — a story that defines
   an interface, a schema or a contract another story consumes — and
