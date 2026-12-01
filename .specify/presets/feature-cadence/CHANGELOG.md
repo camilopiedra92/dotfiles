@@ -6,6 +6,38 @@ All notable changes to this preset are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+### Changed
+
+- `speckit.tasks`: a story with logic is laid out as its test list, each case
+  a test task immediately followed by its implementation task (Kent Beck's
+  Canon TDD), replacing all of a story's test tasks first; so is a
+  Foundational phase with logic, and neither runs tasks in parallel. An empty
+  `## Review findings` section follows `Close the feature`.
+- `speckit.implement`: tasks run in that order. Every finding is reproduced
+  before any fix and ends by kind, the first that applies: dismissed with its
+  reason, deferred when its regression test fails the same way at the
+  feature's start, a decision for the owner, or fixed at any severity.
+  Severity is the implementer's, from the reproduced impact, and gates no
+  ending; an origin that cannot be decided at the feature's start ends as a
+  decision. Findings are fixed one at a time: a fix is done when its test
+  passes and the fast checks fail on nothing but the other open findings'
+  regression tests, and is undone after a second failed attempt. A converge
+  gap that is an open finding's defect joins it on the owner's list. One review of the combined fix diff, against
+  a base tree recorded before the first fix, replaces the scoped check per
+  fix. Every finding is a row of `## Review findings`.
+- `speckit.implement`: "the tests it touches" means every test that
+  exercises the changed code, not only the edited test files; a story's close
+  marks its close task only after its review.
+- The eval's core arm runs `/speckit-converge` and `/speckit-implement` after
+  implement, as the owner's route does.
+
+### Not measured
+
+- No eval ran for this release, on the owner's decision of 2026-12-01; the
+  README records each changed rule and the metric the next eval uses.
+
 ## [1.0.2] - 2026-12-01
 
 ### Fixed

@@ -7,7 +7,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:feature-cadence
-  version: 1.0.2
+  version: 1.1.0
 user-invocable: true
 disable-model-invocation: false
 ---

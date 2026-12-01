@@ -7,15 +7,20 @@ arriving:
 
 - `/speckit-specify` and `/speckit-plan` end with a summary of ten lines or
   fewer and wait for the owner's approval before the next command.
-- `/speckit-tasks` puts test tasks first for each story with logic of its
-  own, ends each story with a close task that says whether it gets a review,
-  and ends the feature with a close task.
+- `/speckit-tasks` lays out each story with logic of its own as its test
+  list, a test task then its implementation task per case (Kent Beck's Canon
+  TDD), ends each story with a close task that says whether it gets a review,
+  ends the feature with a close task, and leaves a `## Review findings`
+  section after it.
 - `/speckit-implement` runs only the tests a task touches inside a story, the
   fast checks at a story's close, a fresh-context review only for a story
   later stories build on, and the feature's close in a fixed order: full
   checks, `/speckit-converge` in a fresh context, one whole-diff review with a
-  stated brief, and findings that end after at most two fix rounds, with what
-  stays open listed for the owner.
+  stated brief, and one review of the combined fixes. Every finding is
+  reproduced before any fix and ends by kind — dismissed with its reason,
+  deferred when it predates the feature, a decision for the owner, or fixed
+  at any severity — and is recorded in `## Review findings`; what stays open
+  is listed for the owner.
 - `/speckit-converge` runs once per feature and hands back to that close.
 
 ## When to use it
@@ -38,7 +43,7 @@ overrides, but that is not tested.
 ## Install
 
 ```bash
-specify preset add --from https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.0.2.zip
+specify preset add --from https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.1.0.zip
 ```
 
 To move a project to a newer release:
@@ -80,8 +85,10 @@ a feature to add in three stories — a foundational study log parsed from CSV
 that the others use, totals per subject and the longest streak of days
 (logic), and a command that prints them (wiring). Every rule of the feature is
 stated, so neither arm has a question to stop on. One session per run, resumed for each step: specify, "Approved."
-and plan, "Approved." and tasks, then implement. The core arm is never asked
-for approval; the word changes nothing there.
+and plan, "Approved." and tasks, then implement; from 1.1.0 the core arm then
+runs `/speckit-converge` and `/speckit-implement` again, as the owner's route
+does without the preset (the preset's close runs converge inside implement).
+The core arm is never asked for approval; the word changes nothing there.
 
 Neither arm can load the procedure but through the preset: each session
 starts with `--setting-sources project,local`, which leaves out user skills
@@ -89,7 +96,7 @@ and the user's `CLAUDE.md`, and the author's global instructions are passed in
 as they will read once the preset replaces the skill. A session that lists a
 `feature-cadence` skill stops its run, and `tests/score.sh` refuses to score it.
 
-Metrics, defined before any run:
+1.0's metrics, defined before its runs:
 
 | Metric | Read from | Target (preset arm, every run) |
 |---|---|---|
@@ -145,6 +152,8 @@ What the round showed, and what it did not:
   feature to `/speckit-converge` with or without the preset; the core arm
   stopped at implement, so converge, the largest item, was charged to the
   preset alone. A corrected core arm was designed, and its test written, but neither was committed or run.
+  1.1.0 commits it (`tests/eval.sh`, checked by `tests/eval-test.sh`); no
+  eval has run on it yet.
 - **Rules held twice.** Core asked for approval and wrote test tasks first
   because the global instructions passed in restated the preset's method
   (R8's bullet) and hold tests first for every change. Research R12 gave each
@@ -161,12 +170,12 @@ Per rule, what round 1 showed against core:
 | Rule (fragment) | Effect in round 1 | Status |
 |---|---|---|
 | Approval after specify and after plan (specify, plan) | none visible: core asked too, because R8's global bullet restated it | **kept unmeasured** on the owner's decision: R12 removed the global copy, so the preset is now its only owner; the next eval measures it first |
-| Test tasks first for a story with logic (tasks) | none visible: core wrote test tasks too, from the global tests-first rule; it does not reach `tasks.md` past core's "Tests are OPTIONAL" when that rule is absent | **kept unmeasured**, same decision and reason |
+| Test tasks first for a story with logic (tasks) | none visible: core wrote test tasks too, from the global tests-first rule; it does not reach `tasks.md` past core's "Tests are OPTIONAL" when that rule is absent | **superseded in 1.1.0** by test-then-code pairs; see "1.1.0: not measured" |
 | Close task per story, with or without review (tasks) | shown: present in both preset runs, absent in core | kept |
-| No suite inside a story; fast checks at a story's close (implement) | shown: 0 inside a story in both preset runs | kept |
+| No suite inside a story; fast checks at a story's close (implement) | shown: 0 inside a story in both preset runs | kept; in 1.1.0 "the tests it touches" is defined (see "1.1.0: not measured") |
 | Story review only when later stories build on it (tasks, implement) | shown: US1 and US2 reviewed, US3 not, in both runs | kept |
 | Feature close in order, converge once in a fresh context, one whole-diff review (implement, converge) | shown: once each in both runs; core ran no converge and one `/code-review` | kept |
-| A finding ends after at most two fix rounds; LOWs to the owner's list (implement) | shown: one round per finding; 8 and 9 items listed | kept |
+| A finding ends after at most two fix rounds; LOWs to the owner's list (implement) | shown: one round per finding; 8 and 9 items listed | **superseded in 1.1.0** by endings by kind and two attempts per fix; see "1.1.0: not measured" |
 | The reviewer's brief (implement) | shown: every review subagent got the diff, spec, plan and tasks | kept |
 
 Counts are from `tests/score.sh` as released, which reads each `pytest` in a
@@ -192,9 +201,63 @@ Two pilots were stopped before this round: an expense-ledger fixture that
 asked the owner a question at specify and was money logic, and a second
 round started against R12's text, stopped to correct the core arm.
 
+### 1.1.0: not measured
+
+No eval ran for 1.1.0: the owner decided so on 2026-12-01, for the weekly
+usage limit, as constitution III allows. Each rule 1.1.0 changes, and the two
+rules 1.0 released unmeasured, ship with their effect unknown; the next eval
+measures them first, by the metric beside each (feature 002, research R8).
+
+| Rule (fragment) | Status | Next eval's metric |
+|---|---|---|
+| Approvals after specify and plan (specify, plan; 1.0) | not run; the owner's decision, 2026-12-01 | the step stops and asks, per arm |
+| Test tasks as test-then-code pairs per case (tasks; 1.0's test tasks first, changed) | not run; the owner's decision, 2026-12-01 | pairs alternate in each story with logic, per arm |
+| Implement follows the task order (implement) | not run; the owner's decision, 2026-12-01 | a case's code is written after its test and before the next test |
+| A case found while building, and converge's gap tasks, as pairs (tasks, implement) | not run; the owner's decision, 2026-12-01 | found cases and gap tasks appear as pairs in the final `tasks.md` |
+| Reproduce every finding before fixing (implement) | not run; the owner's decision, 2026-12-01 | each `fixed` row's test fails before the first edit to its code |
+| A finding ends by kind, first that applies (implement) | not run; the owner's decision, 2026-12-01 | rows per ending; introduced defects never deferred |
+| Severity by the implementer from reproduced impact, gating nothing (implement) | not run; the owner's decision, 2026-12-01 | rows' severities against their regression tests; LOW introduced defects fixed |
+| Unfixed findings' regression tests removed once recorded (implement) | not run; the owner's decision, 2026-12-01 | the suite green at the close with deferred or decision rows present |
+| A fix done when its test and the fast checks pass, undone after a second failed attempt (implement) | not run; the owner's decision, 2026-12-01 | attempts per fixed or still-open row; 0 fixes left failing |
+| One combined-diff review against a recorded base (implement) | not run; the owner's decision, 2026-12-01 | reviews after the fixes: 1 when a fix stands, else 0 |
+| `## Review findings` after the feature's close task (tasks, implement) | not run; the owner's decision, 2026-12-01 | present, after the close task, a row per finding |
+| "The tests it touches" defined as every test exercising the changed code (implement; 1.0's in-story rule, meaning changed) | not run; the owner's decision, 2026-12-01 | pytest runs after a task select the tests of the code it changed |
+| A story's close task marked only after its review (implement) | not run; the owner's decision, 2026-12-01 | the close task's `[X]` follows its review's last row |
+| No `[P]` within a story with logic or a Foundational phase laid out as pairs (tasks, implement) | not run; the owner's decision, 2026-12-01 | 0 `[P]` tasks inside such phases; no parallel runs there |
+| Pairs are a story's only test tasks; a contract test becomes a case (tasks) | not run; the owner's decision, 2026-12-01 | 0 test tasks outside pairs in stories with logic |
+| The Foundational phase with logic laid out as pairs (tasks) | not run; the owner's decision, 2026-12-01 | pairs in a Foundational phase that parses or computes |
+| Setup term, and an environment that cannot run the test at the start making the origin undecided (implement) | not run; the owner's decision, 2026-12-01 | rows with origin `undecided` and their reasons |
+| Fixes one at a time; the fast checks judged apart from other open findings' regression tests (implement) | not run; the owner's decision, 2026-12-01 | 0 fixes undone only because another finding's test was red |
+| A converge gap that is an open finding's defect joins it on the owner's list (implement) | not run; the owner's decision, 2026-12-01 | 0 gap tasks built for a deferred, decision or still-open row |
+
+The eval runs each feature on a branch `feature`, as a project does: on the
+default branch every finding's origin would be undecided.
+
+Before that eval: the close records its base with commands prefixed by
+`GIT_INDEX_FILE=`, and whether `--allowedTools` patterns such as
+`Bash(git read-tree:*)` admit a command with that prefix is not tested. A
+one-step headless check of that is the first thing the next eval runs, with
+whether `dontAsk` lets the agent write the regression test into the temporary
+worktree inside the git directory, which is not tested either.
+
 ## Sources
 
-Read 2026-12-01. Anthropic, Claude Code best practices
+Read 2026-12-01, for 1.1.0 (feature 002, research.md): Kent Beck, "Canon TDD"
+(newsletter.kentbeck.com/p/canon-tdd): writing every test before any passes
+is a mistake, which is why tasks pair a test with its code per case. BMAD,
+"Review a Change" (docs.bmad-method.org/build/review-a-change/): verify the
+claimed failure before rating it; patch, defer or decision; "bugs introduced
+by the current change are never deferred". Google, "How to write code review
+comments" (google.github.io/eng-practices): Nit, Optional and FYI labels keep
+authors from reading every comment as mandatory; Conventional Comments
+(conventionalcomments.org): a nitpick is "non-blocking by nature". Cursor,
+Bugbot (cursor.com/blog/bugbot-updates-june-2026), and Gerrit's patch-set
+diffs: review what changed since the last review. arXiv 2604.10508: two repair
+rounds capture 76–95% of the achievable gain. Kiro, "TDD with Kiro"
+(kiro.dev/blog/how-tdd-should-feel/): a red counts only as an assertion
+failure.
+
+Read 2026-12-01, for 1.0. Anthropic, Claude Code best practices
 (code.claude.com/docs/en/best-practices): a fresh reviewer helps, and one
 asked to find problems "will always find something", which is why the close
 reviews once and findings end. Anthropic, "Building effective agents": loops
