@@ -17,7 +17,8 @@
 set -euo pipefail
 
 PRESET_CONSTITUTION_AUTHORING_URL=https://github.com/camilopiedra92/spec-kit-preset-constitution-authoring/archive/refs/tags/v1.2.1.zip
-presets=("$PRESET_CONSTITUTION_AUTHORING_URL")
+PRESET_FEATURE_CADENCE_URL=https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.0.0.zip
+presets=("$PRESET_CONSTITUTION_AUTHORING_URL" "$PRESET_FEATURE_CADENCE_URL")
 
 top=$(git rev-parse --show-toplevel 2> /dev/null) || {
   echo "sdd-init: not inside a git repository" >&2
@@ -68,5 +69,5 @@ done
 # init's closing advice says about .claude/: that advice is about credentials,
 # and the skills are what makes the workflow the same on every checkout.
 git add .specify .claude/skills
-git commit -q -m "Initialize Spec Kit with the constitution-authoring preset"
+git commit -q -m "Initialize Spec Kit with the constitution-authoring and feature-cadence presets"
 echo "sdd-init: committed. Next: /speckit-constitution"

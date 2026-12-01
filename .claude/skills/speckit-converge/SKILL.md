@@ -1,15 +1,18 @@
 ---
-name: "speckit-converge"
-description: "Assess the current codebase against the feature's spec, plan, and tasks, then append any remaining unbuilt work as new tasks to tasks.md so implement can complete it."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+name: speckit-converge
+description: Assess the current codebase against the feature's spec, plan, and tasks,
+  then append any remaining unbuilt work as new tasks to tasks.md so implement can
+  complete it.
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/converge.md"
-  version: "1.4.6"
+  author: github-spec-kit
+  source: preset:feature-cadence
+  version: 1.0.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Converge Skill
 
 ## User Input
 
@@ -284,3 +287,22 @@ After producing the result, check if `.specify/extensions.yml` exists in the pro
     After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
 
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+
+
+## Feature cadence
+
+The feature-cadence preset adds this section. It overrides anything above
+that it contradicts; where the project's constitution says otherwise, the
+constitution wins.
+
+It runs once per feature, at the feature's close, in a fresh context started
+by `/speckit-implement`; being started from that close meets the requirement
+above that implement has run. Leave the close tasks — each story's, the
+foundational phase's and `Close the feature` — out of the intent inventory,
+checked or not: what they run, checks and reviews, leaves nothing in the code
+to assess.
+
+Its handoff goes back to that close, which sorts what was appended, builds
+what closes a gap, and moves on to the whole-diff review. Do not recommend a
+follow-up converge run: the cadence has none. A run the owner asks for later
+is the owner's call.

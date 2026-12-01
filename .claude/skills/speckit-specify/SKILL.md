@@ -1,16 +1,18 @@
 ---
-name: "speckit-specify"
-description: "Create or update the feature specification from a natural language feature description."
+name: speckit-specify
+description: Create or update the feature specification from a natural language feature
+  description.
 argument-hint: "Describe the feature you want to specify"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/specify.md"
-  version: "1.4.6"
+  author: github-spec-kit
+  source: preset:feature-cadence
+  version: 1.0.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Specify Skill
 
 ## User Input
 
@@ -347,3 +349,19 @@ Success criteria must be:
 - [ ] Specification written to `SPEC_FILE` and validated against quality checklist
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with feature directory, spec file path, and checklist results
+
+
+## Feature cadence
+
+The feature-cadence preset adds this section. It overrides anything above
+that it contradicts; where the project's constitution says otherwise, the
+constitution wins.
+
+The owner approves the spec before `/speckit-plan` runs. A mistake here costs
+more than one found in the diff, so this is where a person looks.
+
+End the completion report with a summary of ten lines or fewer: what will be
+built, the decisions taken, and what was left out. Then ask the owner to
+approve the spec, and stop. Do not run `/speckit-clarify` or `/speckit-plan`
+in the same turn: an instruction given before the summary existed is not an
+approval of it.
