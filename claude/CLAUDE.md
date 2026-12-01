@@ -103,10 +103,10 @@ taught. A mid-build finding that changes route or wait stops work and is said.
 - Short path, any size: new or changed behaviour other than a bug fix (a
   feature, command, script, new skill, or check logic the project writes), a
   changed interface or a choice later work builds on: `/speckit-specify` to
-  `/speckit-implement`, tests first for stories with logic, then
-  `/speckit-converge` and one fresh review of the whole diff.
-  `/feature-cadence` carries the method: what runs at a task's, a story's and
-  the feature's close, and how a finding ends.
+  `/speckit-converge`, by `/feature-cadence` from the first command on. It
+  carries the method: my approval of the spec and the plan, what runs at a
+  task's, a story's and the feature's close, the fresh reviews, and how a
+  finding ends.
 - Domain or money logic, a contract something external consumes, or work across
   more than three or four modules adds `/speckit-clarify` before the plan,
   `/speckit-checklist` after it and `/speckit-analyze` before implementing. A
