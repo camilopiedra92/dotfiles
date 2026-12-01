@@ -66,6 +66,52 @@ drift_speckit_python() {
 }
 check "drift.sh tracks SPECKIT_PYTHON_EXECUTABLE until upstream's fallback ships" drift_speckit_python
 
+# The projects' copies against the CLI, with fixtures under a scratch HOME: a
+# project on the CLI's version says nothing, one behind is named with both
+# versions, one carrying a preset sdd-init does not install is named with it,
+# and neither a repository without .specify/ nor one untouched for years is
+# looked at.
+drift_speckit_projects() {
+  local tmp fn out want name
+  tmp=$(mktemp -d) || return 1
+  trap 'rm -rf "$tmp"' RETURN
+  fn="$tmp/fn.sh"
+  sed -n '/^speckit_projects_drift() {$/,/^}$/p' drift.sh > "$fn"
+  grep -q 'speckit_projects_drift' "$fn" || {
+    echo "could not extract speckit_projects_drift from drift.sh"
+    return 1
+  }
+  mkdir -p "$tmp/bin" "$tmp/home/Development"
+  printf '#!/bin/sh\necho "specify 1.4.6"\n' > "$tmp/bin/specify"
+  chmod +x "$tmp/bin/specify"
+  project() { # project <name> <version or ""> <presets json> [commit date]
+    name="$tmp/home/Development/$1"
+    git init -q "$name"
+    if [ -n "$2" ]; then
+      mkdir -p "$name/.specify/presets"
+      echo "{\"speckit_version\": \"$2\"}" > "$name/.specify/init-options.json"
+      echo "{\"presets\": $3}" > "$name/.specify/presets/.registry"
+    fi
+    GIT_AUTHOR_DATE="${4:-}" GIT_COMMITTER_DATE="${4:-}" \
+      git -C "$name" -c user.name=t -c user.email=t@t commit -q --allow-empty -m root
+  }
+  project current 1.4.6 '{"constitution-authoring": {}}'
+  project behind 1.1.3 '{"constitution-authoring": {}}'
+  project extra 1.4.6 '{"constitution-authoring": {}, "story-workers": {}}'
+  project nospec "" ""
+  project stale 1.0.0 '{"story-workers": {}}' "2020-01-01T00:00:00Z"
+
+  # shellcheck disable=SC2016  # expanded by the inner shell
+  out=$(PATH="$tmp/bin:$PATH" HOME="$tmp/home" bash -c '. "$1" && speckit_projects_drift' _ "$fn") || return 1
+  want='behind: Spec Kit files are 1.1.3, the installed CLI is 1.4.6
+extra: preset story-workers is not one sdd-init installs'
+  [ "$out" = "$want" ] || {
+    echo "expected the project behind and the undeclared preset, got: ${out:-nothing}"
+    return 1
+  }
+}
+check "drift.sh names a project whose Spec Kit files or presets are not the CLI's and sdd-init's" drift_speckit_projects
+
 # sdd-init against a `specify` that records its arguments and writes the two
 # directories the real one writes. What is under test is the script's own
 # contract: what it refuses, what it calls, and what lands in its commit.

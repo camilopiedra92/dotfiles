@@ -683,6 +683,40 @@ report "Spec Kit's scripts have a python with PyYAML, and only while they need o
   "remove or fix the export in zsh/.zshenv, then open a new shell" \
   "$(speckit_python_drift)"
 
+# A project's Spec Kit files are a copy taken when it was set up or last
+# refreshed, and nothing moves them when the CLI moves: on 2026-12-01 five
+# projects sat on 1.1.x under a 1.4.6 CLI, and three feature branches still
+# carried a preset docs/decisions/0001 had dropped. Reported for what is
+# checked out, since that is what a session there runs, and only for a
+# repository with a commit in the last 90 days: an archived one would be
+# reported for ever (the same window bin/repo-rules.sh uses for "active").
+# Read-only: the remedy is the project's own commit.
+speckit_projects_drift() {
+  local cli allowed cutoff dir last name version id
+  cli=$(specify --version 2> /dev/null | awk '{ print $NF }')
+  [ -n "$cli" ] || return 0
+  allowed=$(sed -n 's|^PRESET_[A-Z_]*_URL=.*/spec-kit-preset-\([^/]*\)/archive/.*|\1|p' bin/sdd-init.sh)
+  cutoff=$(($(date +%s) - 90 * 86400))
+  for dir in "$HOME"/Development/*/; do
+    [ -f "$dir.specify/init-options.json" ] || continue
+    last=$(git -C "$dir" log -1 --format=%ct 2> /dev/null) || continue
+    [ "${last:-0}" -ge "$cutoff" ] || continue
+    name=$(basename "$dir")
+    version=$(jq -r '.speckit_version // empty' "$dir.specify/init-options.json" 2> /dev/null)
+    [ "$version" = "$cli" ] ||
+      echo "$name: Spec Kit files are ${version:-unreadable}, the installed CLI is $cli"
+    [ -f "$dir.specify/presets/.registry" ] || continue
+    while read -r id; do
+      grep -qxF "$id" <<< "$allowed" ||
+        echo "$name: preset $id is not one sdd-init installs"
+    done < <(jq -r '.presets | keys[]' "$dir.specify/presets/.registry" 2> /dev/null)
+  done
+  return 0
+}
+report "active projects' Spec Kit files match the installed CLI and sdd-init's presets" \
+  "in the project: specify integration upgrade claude --force, then the preset command sdd-init prints, as a commit of its own" \
+  "$(speckit_projects_drift)"
+
 printf '\n%sRuntimes%s\n' "$DIM" "$OFF"
 
 # The README states this as a rule -- "Homebrew installs programs, mise installs
