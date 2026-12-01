@@ -36,6 +36,11 @@ That file is strict JSON with no room for comments, so the reasoning lives here:
   Opus applies on its own. One session runs on one model
   (`docs/decisions/0001-no-model-routing.md`). Not tested: no usage or
   quality measurement stands behind that split.
+- **`switchModelsOnFlag` is `true`.** The CLI's own description (v2.1.333;
+  the key is missing from the published schema, read 2026-12-01): "When
+  safeguards flag a message, automatically switch to a different model to
+  keep chatting. When off, your session will pause instead." It was already
+  on in this machine's live file; declared so a new machine behaves the same.
 - **`fallbackModel` is only `sonnet`.** Without a chain an overload is a
   stopped session rather than a slower one. `opus` is not in it because it is
   the default model: falling back to the model that is overloaded buys

@@ -8,6 +8,7 @@
   "fallbackModel": [
     "sonnet"
   ],
+  "switchModelsOnFlag": true,
   "teammateMode": "auto",
   "alwaysThinkingEnabled": true,
   "spinnerTipsEnabled": false,
