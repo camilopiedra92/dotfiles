@@ -76,8 +76,9 @@ write to you in Spanish, which I sometimes will: my language is not the file's.
   when and how it was observed, and say "not tested" or "pending" when it was
   not — those are valid states, and a plan's expectation written as a finding
   is not. The reader cannot tell the two apart, and will build on either.
-- The one who reviews cannot be the one who wrote: use `/code-review`, or
-  another context that never saw the work. A re-read finds only the typos.
+- The one who reviews cannot be the one who wrote: `/code-review` at medium
+  or above for a direct change; inside a Spec Kit feature, what the preset
+  says. A re-read finds only the typos.
 - The review comes before the PR is ready: if CI only runs on pull requests,
   open it as a draft and mark it ready once the review is back.
 - Ready is not merged: a PR merges only on green CI, for the commit that was
@@ -103,10 +104,8 @@ taught. A mid-build finding that changes route or wait stops work and is said.
 - Short path, any size: new or changed behaviour other than a bug fix (a
   feature, command, script, new skill, or check logic the project writes), a
   changed interface or a choice later work builds on: `/speckit-specify` to
-  `/speckit-converge`, by `/feature-cadence` from the first command on. It
-  carries the method: my approval of the spec and the plan, what runs at a
-  task's, a story's and the feature's close, the fresh reviews, and the list of
-  what stays open, which comes to me.
+  `/speckit-converge`, by the `feature-cadence` preset that `sdd-init`
+  installs. What stays open at the close comes to me as a list.
 - Domain or money logic, a contract something external consumes, or work across
   more than three or four modules adds `/speckit-clarify` before the plan,
   `/speckit-checklist` after it and `/speckit-analyze` before implementing. A

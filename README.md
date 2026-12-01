@@ -74,7 +74,6 @@ claude/subagent-statusline.sh   per-agent telemetry in the agent panel
 claude/statusline-demo.sh       renders both with sample cases
 claude/skills/<name>/           personal skills, each linked into ~/.claude/skills by install.sh:
                                 `/brainstorm` (shape an open idea), `/diagnose` (root cause of a bug),
-                                `/feature-cadence` (checks and reviews while a feature is built and closed),
                                 `/wrap-up` (close a session and hand off), `/wp` (shortcut for it)
 install.sh             symlinks + full installation
 check.sh               the runner, for you, the hook and CI: arguments, strict mode, which sections run (`--staged`), the verdict

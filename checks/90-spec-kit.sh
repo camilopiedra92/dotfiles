@@ -249,21 +249,22 @@ FAKE
     echo "called specify over an existing .specify/"
     return 1
   }
-  # Its hint is a command per preset the user can paste: add for one the repo
-  # does not have yet, update for one it has.
+  # Its hint is a command per preset the user can paste: update for one the
+  # repo has, add for one it does not have yet. One of each, in one run, so
+  # neither branch can answer for every preset.
   ca=$(sed -n 's/^PRESET_CONSTITUTION_AUTHORING_URL=//p' bin/sdd-init.sh)
-  rm -rf "$repo/.specify/presets/constitution-authoring"
-  out=$(run) || true
-  if ! grep -qF "specify preset add --from $ca" <<< "$out" ||
-    grep -qF "specify preset update" <<< "$out"; then
-    echo "the hint is not add, and only add, for a missing preset: $out"
-    return 1
-  fi
+  fc=$(sed -n 's/^PRESET_FEATURE_CADENCE_URL=//p' bin/sdd-init.sh)
+  rm -rf "$repo/.specify/presets/feature-cadence"
   mkdir -p "$repo/.specify/presets/constitution-authoring"
   out=$(run) || true
   if ! grep -qF "specify preset update constitution-authoring --from $ca" <<< "$out" ||
-    grep -qF "specify preset add" <<< "$out"; then
+    grep -qF "specify preset add --from $ca" <<< "$out"; then
     echo "the hint is not update, and only update, for an installed preset: $out"
+    return 1
+  fi
+  if ! grep -qF "specify preset add --from $fc" <<< "$out" ||
+    grep -qF "specify preset update feature-cadence" <<< "$out"; then
+    echo "the hint is not add, and only add, for a missing preset: $out"
     return 1
   fi
   # Then a commit, as init's own files are: the presets are what makes the
