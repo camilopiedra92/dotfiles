@@ -277,21 +277,6 @@ staged_paths_edge_cases() {
   runner_run "$tmp/r" --staged
   expect_ran "deleted path" "a c" || return 1
 
-  # The index read is the one being committed: git hands `commit -a` and
-  # `commit <path>` a temporary one, and check.sh keeps it as THIS_INDEX.
-  git -C "$tmp/r" reset -q --hard
-  echo two > "$tmp/r/b.txt"
-  echo two > "$tmp/r/a/x"
-  git -C "$tmp/r" add a/x
-  cp "$tmp/r/.git/index" "$tmp/other-index"
-  GIT_INDEX_FILE=$tmp/other-index git -C "$tmp/r" reset -q -- a/x
-  GIT_INDEX_FILE=$tmp/other-index git -C "$tmp/r" add b.txt
-  RC=0
-  OUT=$(cd "$tmp/r" && GIT_INDEX_FILE=$tmp/other-index ./check.sh --staged 2>&1) || RC=$?
-  RAN=$(printf '%s\n' "$OUT" | sed $'s/\033\\[[0-9;]*m//g' | sed -n 's/^  ok   \([a-z]\) ran$/\1/p' | tr '\n' ' ')
-  RAN=${RAN% }
-  expect_ran "commit index" "b c" || return 1
-
   # A staged list git cannot read: everything, and the run says why.
   git -C "$tmp/r" reset -q --hard
   echo garbage > "$tmp/r/.git/index"

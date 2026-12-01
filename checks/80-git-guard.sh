@@ -4,9 +4,8 @@
 # other helpers defined there. The disable is the one check.sh carries: these functions
 # are only ever called through `check`.
 #
-# The last case greps every section for calls that bypass this_repo_git.
 # covers: claude/git-guard.sh claude/settings.json claude/mcp.json install.sh
-# covers: drift.sh Brewfile uv-tools.txt macos/machines/* checks/[0-9][0-9]-*.sh
+# covers: drift.sh Brewfile uv-tools.txt macos/machines/*
 
 # ── Git guard ────────────────────────────────────────────────────────────────
 # The guard exists because permission rules cannot express these decisions. A
@@ -167,8 +166,7 @@ check "the guard tests ignore the git environment a hook exports" guard_tests_un
 # The variables git hands a hook from a linked worktree -- GIT_DIR and an
 # absolute GIT_INDEX_FILE -- pointed at a decoy repository's worktree, then a
 # throwaway repository built and committed to, as the sdd-init check does.
-# After drop_hook_git_env the decoy must be untouched and the index kept for
-# the calls about this repository. Never this repository: a
+# After drop_hook_git_env the decoy must be untouched. Never this repository: a
 # check that mutates what it checks when it fails is worse than none.
 hook_git_env_dropped() {
   local tmp wt before after
@@ -188,7 +186,6 @@ hook_git_env_dropped() {
     GIT_CONFIG_PARAMETERS="'core.bare'='true'" GIT_NOT_YET_INVENTED=1 bash -c '
     . "'"$tmp"'/drop.sh"
     drop_hook_git_env
-    [ "$THIS_INDEX" = "'"$wt"'/index" ] || echo "the commit index was not kept: $THIS_INDEX"
     env | grep "^GIT_" | grep -vxE "GIT_CONFIG_(GLOBAL=/dev/null|NOSYSTEM=1)" | sed "s/^/still set: /"
     [ "${GIT_CONFIG_GLOBAL:-}" = /dev/null ] || echo "git still reads the global config"
     git init -q "'"$tmp"'/throwaway"
@@ -209,20 +206,6 @@ hook_git_env_dropped() {
   # The function is only half of it: this script has to run it, at top level.
   grep -qx 'drop_hook_git_env' check.sh || {
     echo "check.sh never calls drop_hook_git_env"
-    return 1
-  }
-  # That the kept index is the one the calls about this repository read is
-  # checked beside exec_bits, in the lint section.
-  # Every other call about this repository goes through this_repo_git too:
-  # no bare `git ls-files` or `git grep` outside a comment or a `git -C`.
-  # Matched anywhere on a line on purpose. A pattern for where a command
-  # starts was tried and missed `if git grep`, `while`, `{` and backticks --
-  # a silent miss; anywhere-on-the-line can only err loudly, on prose such as
-  # a check's title, which then names the thing another way.
-  out=$(grep -nE '^[^#]*(^|[^_-])git (ls-files|grep)' check.sh checks/*.sh | grep -v -- 'git -C' || true)
-  [ -z "$out" ] || {
-    echo "a call about this repository bypasses this_repo_git:"
-    echo "$out"
     return 1
   }
 }

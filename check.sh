@@ -44,11 +44,11 @@ cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 # sdd-init check committed into the branch being committed and its `git init`
 # set core.bare in this repository's config. So no GIT_ variable reaches the
 # checks -- every one of them, not a list, since a list is what missed GIT_DIR.
-# The index is kept in THIS_INDEX for the two calls about this repository,
-# which must read what is being committed (this_repo_git).
+# githooks/pre-commit clears them itself before running this in a tree of the
+# commit; this covers every other way to start it with them set (by hand from
+# another hook, `git rebase -x`).
 drop_hook_git_env() {
   local name
-  THIS_INDEX=${GIT_INDEX_FILE:-}
   for name in $(compgen -e); do
     case "$name" in GIT_*) unset "$name" ;; esac
   done
@@ -63,9 +63,6 @@ drop_hook_git_env() {
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 }
 drop_hook_git_env
-this_repo_git() {
-  if [ -n "$THIS_INDEX" ]; then GIT_INDEX_FILE=$THIS_INDEX git "$@"; else git "$@"; fi
-}
 
 # Every CI system sets CI, so the strict path needs no wiring in the workflow
 # and cannot be forgotten there. --strict reproduces it locally, which is the
@@ -225,7 +222,7 @@ select_staged() {
     echo "check.sh: cannot create a temporary file for the staged paths" >&2
     return 1
   }
-  if ! this_repo_git diff --cached --name-status --no-renames -z > "$list" 9>&-; then
+  if ! git diff --cached --name-status --no-renames -z > "$list" 9>&-; then
     ALL="the staged paths could not be read"
     rm -f "$list" 9>&-
     return 0
@@ -248,7 +245,7 @@ select_staged() {
         # of a diff: `git diff | grep -q` dies of SIGPIPE under pipefail
         # once the diff outgrows a pipe buffer, and a coloured diff hides it.
         if [ "$status" = A ] || [ "$status" = D ] || [ -z "$hit" ] ||
-          [ "$(exec 9>&- && this_repo_git show "HEAD:$path" | sed -n 's/^# covers://p')" != "$(exec 9>&- && this_repo_git show ":$path" | sed -n 's/^# covers://p')" ]; then
+          [ "$(exec 9>&- && git show "HEAD:$path" | sed -n 's/^# covers://p')" != "$(exec 9>&- && git show ":$path" | sed -n 's/^# covers://p')" ]; then
           ALL="$path is staged"
           break
         fi

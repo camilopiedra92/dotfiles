@@ -103,25 +103,7 @@ exec_bits() {
         fi
         ;;
     esac
-  done < <(this_repo_git ls-files -s)
+  done < <(git ls-files -s)
   return "$bad"
 }
 check "tracked scripts are executable in git" exec_bits
-
-# The index check.sh keeps for the calls about this repository (THIS_INDEX)
-# has to be the one they read: an index in which install.sh lost its
-# executable bit, as a `chmod -x` then `commit -a` would leave it, must fail
-# exec_bits. Only a scratch index is written; read-tree and --chmod touch
-# nothing else.
-exec_bits_reads_the_commit_index() {
-  local tmp
-  tmp=$(mktemp -d) || return 1
-  trap 'rm -rf "$tmp"' RETURN
-  GIT_INDEX_FILE=$tmp/commit-index git read-tree HEAD &&
-    GIT_INDEX_FILE=$tmp/commit-index git update-index --chmod=-x install.sh || return 1
-  if THIS_INDEX=$tmp/commit-index exec_bits > /dev/null; then
-    echo "exec_bits did not read the commit's index"
-    return 1
-  fi
-}
-check "exec_bits reads the index being committed" exec_bits_reads_the_commit_index

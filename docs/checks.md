@@ -23,8 +23,9 @@ writes only through `sudo`, only for a difference, and never from `check`
 `macos/handlers.sh` change only what differs and skip, without failing, an app
 that is not installed (against a stub `dockutil` and `duti`), that
 `githooks/pre-push` refuses deleting or rewriting the remote's default branch
-and nothing else and `githooks/pre-commit` runs the staged paths' sections in strict mode and
-refuses any commit they fail (through real pushes and commits in scratch
+and nothing else and `githooks/pre-commit` runs the sections the commit's paths
+select, in strict mode, on exactly what is being committed, and refuses any
+commit they fail, leaving the working tree as it was (through real pushes and commits in scratch
 repositories), that `bump-tools.sh` moves each pin with its checksum and
 refuses a downgrade, a 404 or a pin with no checksum line untouched (under a
 `PATH` holding only a stub `gh`, `curl` and `mktemp` and links to the
@@ -39,6 +40,18 @@ before every commit, and CI runs that same file rather than reimplementing
 anything — checks written twice drift, and the moment CI and local disagree you
 stop trusting both. To bypass the hook once: `git commit --no-verify`.
 
+The hook judges the commit, not the working tree. It builds a throwaway tree of
+the index git hands it — a repository borrowing this one's objects, with the
+current `HEAD` as its own so gitleaks still reads the history the commit joins
+(only that history: not other branches or the stash, as CI) — runs `check.sh`
+there and removes it. Under `--amend` that `HEAD` is the commit being
+replaced, which a hook cannot tell apart. Run in the working tree, an unstaged edit refused a good
+commit and a bad staged change passed behind a clean working copy (both seen
+2026-10-12). Stashing the unstaged changes around the run, as the pre-commit
+framework does, was the alternative; it rewrites files under the editor and can
+lose work if interrupted. Run by hand, `./check.sh` judges the working tree,
+which is what a person running it is looking at.
+
 ### Tiers: what runs when
 
 This section is the one place that says how much runs when; a rule written in
@@ -46,7 +59,7 @@ two places ends by contradicting itself.
 
 | when | what runs | command |
 |---|---|---|
-| commit (the hook) | the sections the staged paths select, plus every section that declares nothing | `./check.sh --strict --staged` |
+| commit (the hook) | the sections the commit's paths select, plus every section that declares nothing, in a throwaway tree of the commit | `./check.sh --strict --staged` |
 | pull request (CI, and the merge gate) | every section | `./check.sh` |
 | by hand | every section, or `--staged` for what the hook would run | `./check.sh` |
 

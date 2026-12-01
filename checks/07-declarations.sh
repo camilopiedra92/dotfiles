@@ -12,7 +12,7 @@ printf '\n%sDeclarations%s\n' "$DIM" "$OFF"
 
 this_repo_declarations() {
   local out
-  out=$(this_repo_git ls-files | declaration_misses .)
+  out=$(git ls-files | declaration_misses .)
   [ -z "$out" ] || {
     echo "declared patterns matching no tracked file:"
     printf '%s\n' "$out"
