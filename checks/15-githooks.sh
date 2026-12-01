@@ -149,7 +149,7 @@ pre_commit_gate() {
   trap 'rm -rf "$tmp"' RETURN
   hooks="$tmp/hooks"
   mkdir "$hooks" && cp -p githooks/pre-commit "$hooks/"
-  export LOG="$tmp/log" CODE="$tmp/code" HANG='' GITENV="$tmp/gitenv" STAGED="$tmp/staged"
+  export LOG="$tmp/log" CODE="$tmp/code" HANG='' GITENV="$tmp/gitenv" STAGED="$tmp/staged" TREE="$tmp/tree"
   repo="$tmp/repo"
   git init -q "$repo"
   cat > "$repo/check.sh" << 'STUB'
@@ -157,6 +157,8 @@ pre_commit_gate() {
 echo "$(pwd -P) $(git rev-parse -q --verify HEAD || echo unborn) $*" >> "$LOG"
 env | grep '^GIT_' >> "$GITENV"
 git diff --cached --name-only > "$STAGED"
+git write-tree > "$TREE"
+ls > "$TREE.files"
 echo "stub-checks-output"
 if git rev-parse -q --verify HEAD > /dev/null; then
   git rev-list HEAD > /dev/null 2>&1 || exit 3
@@ -317,6 +319,10 @@ STUB
     return 1
   }
   staged_is "intent-to-add" verdict || return 1
+  ! grep -qx ita "$TREE.files" || {
+    echo "intent-to-add: the entry was checked out in the judging tree"
+    return 1
+  }
   g rm -q --cached ita && rm "$repo/ita"
 
   # A linked worktree's commit is judged on that worktree's index.
@@ -390,6 +396,32 @@ STUB
   git -C "$tmp/shallow-linked" add verdict
   out=$(CWD="$tmp/shallow-linked" commit -m shallow-linked) || {
     echo "shallow clone, linked worktree: refused a passing commit: $out"
+    return 1
+  }
+  staged_is "shallow clone, linked worktree" verdict || return 1
+
+  # A staged gitlink bump is part of the commit even where the user's config
+  # hides submodules from diffs: the judging tree is the committed tree.
+  g config diff.ignoreSubmodules all
+  g update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,sm
+  out=$(commit -m gitlink) || {
+    echo "gitlink: refused a passing commit: $out"
+    return 1
+  }
+  [ "$(cat "$TREE")" = "$(g rev-parse "HEAD^{tree}")" ] || {
+    echo "gitlink: the judging tree $(cat "$TREE") is not the committed tree $(g rev-parse "HEAD^{tree}")"
+    return 1
+  }
+  g config --unset diff.ignoreSubmodules
+
+  # The throwaway repository uses this one's object format, whatever the
+  # user's global config asks of a new repository.
+  mkdir "$tmp/home"
+  printf '[init]\n\tdefaultObjectFormat = sha256\n' > "$tmp/home/.gitconfig"
+  echo ok9 > "$repo/verdict"
+  g add verdict
+  out=$(HOME="$tmp/home" commit -m sha256) || {
+    echo "object format: refused a passing commit under a global sha256 default: $out"
     return 1
   }
 

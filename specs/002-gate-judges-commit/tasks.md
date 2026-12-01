@@ -42,3 +42,4 @@ the whole suite and a fresh-context review.
 - [x] T017 Bring spec Assumptions, research R5 and T006's wording in line with what was built (contradicts)
 - [x] T018 Rebase onto `main` after 004 and 006: run the gate with `--staged` in the judging tree, drop `this_repo_git`/`THIS_INDEX` and their tests, and make `pre_commit_gate` require the commit's paths as the staged list (research R6)
 - [x] T019 Fix the T012 review of the rebase: a section file declared by itself, the index as parent tree plus staged diff (intent-to-add), the shallow list from the common directory, staged-list assertions on every passing commit; say the --amend and lock-path limits (research R6)
+- [x] T020 Close the second review's LOWs: submodule-hiding config, the object format, the write-tree reason, the intent-to-add and shallow-linked assertions; converged, nothing above LOW (research R6)

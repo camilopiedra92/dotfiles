@@ -128,9 +128,11 @@ Rebased onto `main` at `950bb24` on 2026-12-01.
   section declaring section files, seen red first.
 - **The index is the parent's tree plus the staged diff**, not
   `ls-files -s`: that listed intent-to-add entries (`git add -N`) as empty
-  files, which the commit leaves out (FR-001). `write-tree` was the other
-  way and is out: it takes the index lock the running `git commit` holds
-  ("index.lock: File exists", git 2.56). The intent-to-add case and the
+  files, which the commit leaves out (FR-001). `write-tree` of the hook's
+  index was the other way and is out: it writes tree objects into this
+  repository, which the hook leaves untouched. (A first reading blamed the
+  index lock; the second review showed that error only for `write-tree` on
+  the default index, not on the hook's.) The intent-to-add case and the
   staged-list assertion on every passing commit were seen red first.
 - **The shallow list comes from `--git-path shallow`**: in a linked
   worktree of a shallow clone it is in the common directory, and every
@@ -140,3 +142,15 @@ Rebased onto `main` at `950bb24` on 2026-12-01.
   working tree; and a run waiting for 006's lock names the throwaway tree as
   the other run's path. Passing the repository's path through for that line
   would add an interface for a message.
+
+### R6, after the second review (2026-12-01)
+
+No finding above LOW; the four LOWs are closed. The diff that rebuilds the
+index passes `--ignore-submodules=none` (with `diff.ignoreSubmodules=all` a
+staged gitlink bump was missing from the judging tree); the throwaway
+repository takes this one's object format (a global
+`init.defaultObjectFormat=sha256` refused every commit); the stub records
+the judging tree's `write-tree` and the gitlink case requires it to equal the
+committed tree; the intent-to-add case asserts the entry is not checked out.
+Each case seen red first.
+

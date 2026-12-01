@@ -41,6 +41,10 @@ parent=$(git rev-parse -q --verify HEAD) || parent=''
 # own git directory is not: --git-path resolves it to the right one.
 shallow=$(git rev-parse --git-path shallow) || exit 1
 case "$shallow" in /*) ;; *) shallow="$PWD/$shallow" ;; esac
+# The throwaway repository takes this one's object format: a new repository
+# otherwise takes the user's init.defaultObjectFormat, and a sha256 one cannot
+# hold this one's sha1 index.
+format=$(git rev-parse --show-object-format) || exit 1
 
 # Git hands a hook GIT_INDEX_FILE, and GIT_DIR from a linked worktree; left
 # set, the throwaway tree's own git calls would write this index or reach
@@ -56,7 +60,7 @@ tree=$(mktemp -d) || exit 1
 trap 'rm -rf "$tree"' EXIT
 
 build_tree() {
-  git init -q "$tree" || return 1
+  git init -q --object-format="$format" "$tree" || return 1
   echo "$objects" > "$tree/.git/objects/info/alternates" || return 1
   # One commit's life: no fsmonitor daemon for it (git/config explains).
   git -C "$tree" config core.fsmonitor false || return 1
@@ -73,14 +77,17 @@ build_tree() {
   # from `diff --cached --raw`. Not a copy of the file: with core.splitIndex
   # it is only the split part. Not its entries (`ls-files -s`): those include
   # intent-to-add entries (`git add -N`), which the commit leaves out and
-  # `diff --cached` does too. Not `write-tree`: it takes the index lock,
-  # which the running `git commit` holds. Skip-worktree entries come in
-  # through the parent's tree or the diff, and are checked out like the rest.
+  # `diff --cached` does too. Not `write-tree` of the hook's index: it writes
+  # tree objects into this repository, which the hook leaves untouched.
+  # --ignore-submodules=none, because the user's config can hide a staged
+  # gitlink from diffs, and the commit holds it all the same. Skip-worktree
+  # entries come in through the parent's tree or the diff, and are checked
+  # out like the rest.
   if [ -n "$parent" ]; then
     git -C "$tree" read-tree "$parent" || return 1
   fi
   local meta path mode sha
-  GIT_INDEX_FILE=$index git --git-dir="$gitdir" diff --cached --raw -z --no-abbrev --no-renames |
+  GIT_INDEX_FILE=$index git --git-dir="$gitdir" diff --cached --raw -z --no-abbrev --no-renames --ignore-submodules=none |
     while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
       # meta is ":<old mode> <new mode> <old sha> <new sha> <status>"; a
       # deletion has mode 0, which --index-info reads as "remove".
