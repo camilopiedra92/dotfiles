@@ -149,9 +149,9 @@ for tool in $TOOLS; do
   awk -v old="$old_name" -v line="$hash  $(name_of "$tool" "$want")" \
     '$2 == old { print line; found = 1; next } { print } END { exit !found }' \
     "$CHECKSUMS" > "$tmp/checksums" || {
-    echo "$tool: $CHECKSUMS has no line for $old_name, so the pin and the hashes disagree already" >&2
-    exit 1
-  }
+      echo "$tool: $CHECKSUMS has no line for $old_name, so the pin and the hashes disagree already" >&2
+      exit 1
+    }
 
   # Both rewrites are staged and only then moved into place, so failing partway
   # cannot leave a bumped pin behind with a stale hash beside it.

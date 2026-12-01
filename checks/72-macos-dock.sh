@@ -365,8 +365,8 @@ machine_without_a_dock_manifest_is_reported() {
   printf '%s/Applications/Ghostty.app\n' "$tmp" > "$tmp/machines/test/dock.txt"
   out=$(STATE="$tmp/state" WRITES="$tmp/writes" KILLED="$tmp/killed" PATH="$tmp/bin:$PATH" \
     MACHINE_FILE="$tmp/machine" MACHINES="$tmp/machines" bash macos/dock.sh check) || {
-    echo "check did not read the machine's dock.txt: $out"
-    return 1
-  }
+      echo "check did not read the machine's dock.txt: $out"
+      return 1
+    }
 }
 check "the Dock is read from the machine's dock.txt, and its absence is reported" machine_without_a_dock_manifest_is_reported

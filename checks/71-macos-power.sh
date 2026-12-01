@@ -148,9 +148,9 @@ power_check_reports_and_never_sudos() {
   power_state "$tmp/state" 1
   out=$(STATE="$tmp/state" WRITES="$tmp/writes" PATH="$tmp/bin:$PATH" \
     bash macos/power.sh check) || {
-    echo "check exited non-zero with the machine matching"
-    return 1
-  }
+      echo "check exited non-zero with the machine matching"
+      return 1
+    }
   [ -z "$out" ] || {
     echo "check printed with the machine matching: $out"
     return 1

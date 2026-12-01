@@ -147,9 +147,9 @@ install_machine_step() {
   echo personal > "$tmp/machine"
   out=$(MACHINE_FILE="$tmp/machine" MACHINES="$tmp/machines" DOTFILES="$PWD" \
     bash -euo pipefail "$tmp/step.sh" < /dev/null 2>&1) || {
-    echo "the step failed with a profile recorded: $out"
-    return 1
-  }
+      echo "the step failed with a profile recorded: $out"
+      return 1
+    }
   [ "$out" = "==> Machine profile: personal" ] || {
     echo "unexpected output with a profile recorded: $out"
     return 1
