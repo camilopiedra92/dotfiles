@@ -686,35 +686,58 @@ report "Spec Kit's scripts have a python with PyYAML, and only while they need o
 # A project's Spec Kit files are a copy taken when it was set up or last
 # refreshed, and nothing moves them when the CLI moves: on 2026-12-01 five
 # projects sat on 1.1.x under a 1.4.6 CLI, and three feature branches still
-# carried a preset docs/decisions/0001 had dropped. Reported for what is
-# checked out, since that is what a session there runs, and only for a
-# repository with a commit in the last 90 days: an archived one would be
-# reported for ever (the same window bin/repo-rules.sh uses for "active").
-# Read-only: the remedy is the project's own commit.
+# carried a preset docs/decisions/0001 had dropped. This repository's own copy
+# is compared too, then each project under ~/Development. What is compared is
+# what is checked out, since that is what a session there runs. A project
+# counts while any of its refs has a commit in the last 90 days, so one whose
+# checked-out branch is old but whose work goes on elsewhere is still named.
+# An archived repository is named until that window passes: nothing here asks
+# the network whether it is archived, and the tail ends by itself. A disabled
+# preset is still installed, so it still counts. Read-only: each line ends in
+# the command that closes it, to run in that project as a commit of its own.
 speckit_projects_drift() {
-  local cli allowed cutoff dir last name version id
+  local cli pins cutoff dir last name version registry have id pin
   cli=$(specify --version 2> /dev/null | awk '{ print $NF }')
   [ -n "$cli" ] || return 0
-  allowed=$(sed -n 's|^PRESET_[A-Z_]*_URL=.*/spec-kit-preset-\([^/]*\)/archive/.*|\1|p' bin/sdd-init.sh)
+  # "<id> <version>" for each preset sdd-init installs.
+  pins=$(sed -n 's|^PRESET_[A-Z_]*_URL=.*/spec-kit-preset-\([^/]*\)/archive/refs/tags/v\(.*\)\.zip$|\1 \2|p' bin/sdd-init.sh)
   cutoff=$(($(date +%s) - 90 * 86400))
-  for dir in "$HOME"/Development/*/; do
+  for dir in "$PWD"/ "$HOME"/Development/*/; do
     [ -f "$dir.specify/init-options.json" ] || continue
-    last=$(git -C "$dir" log -1 --format=%ct 2> /dev/null) || continue
+    last=$(git -C "$dir" log -1 --all --format=%ct 2> /dev/null) || continue
     [ "${last:-0}" -ge "$cutoff" ] || continue
     name=$(basename "$dir")
     version=$(jq -r '.speckit_version // empty' "$dir.specify/init-options.json" 2> /dev/null)
     [ "$version" = "$cli" ] ||
-      echo "$name: Spec Kit files are ${version:-unreadable}, the installed CLI is $cli"
-    [ -f "$dir.specify/presets/.registry" ] || continue
-    while read -r id; do
-      grep -qxF "$id" <<< "$allowed" ||
-        echo "$name: preset $id is not one sdd-init installs"
-    done < <(jq -r '.presets | keys[]' "$dir.specify/presets/.registry" 2> /dev/null)
+      echo "$name: Spec Kit files are ${version:-unreadable}, the installed CLI is $cli: specify integration upgrade claude --force"
+    registry=$dir.specify/presets/.registry
+    have=
+    if [ -f "$registry" ]; then
+      have=$(jq -r '.presets | to_entries[] | "\(.key) \(.value.version // "unknown")"' "$registry" 2> /dev/null) || {
+        echo "$name: .specify/presets/.registry is unreadable: specify preset list"
+        continue
+      }
+    fi
+    while read -r id pin; do
+      [ -n "$id" ] || continue
+      if grep -qxF "$id $pin" <<< "$have"; then
+        continue
+      elif grep -q "^$id " <<< "$have"; then
+        echo "$name: preset $id is $(sed -n "s/^$id //p" <<< "$have"), sdd-init installs $pin: the update command sdd-init prints"
+      else
+        echo "$name: preset $id is not installed: the add command sdd-init prints"
+      fi
+    done <<< "$pins"
+    while read -r id _; do
+      [ -n "$id" ] || continue
+      grep -q "^$id " <<< "$pins" ||
+        echo "$name: preset $id is not one sdd-init installs: specify preset remove $id"
+    done <<< "$have"
   done
   return 0
 }
-report "active projects' Spec Kit files match the installed CLI and sdd-init's presets" \
-  "in the project: specify integration upgrade claude --force, then the preset command sdd-init prints, as a commit of its own" \
+report "this repository's and each active project's Spec Kit files and presets are the CLI's and sdd-init's" \
+  "each line above ends in the command that closes it, run in that project as a commit of its own" \
   "$(speckit_projects_drift)"
 
 printf '\n%sRuntimes%s\n' "$DIM" "$OFF"

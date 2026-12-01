@@ -66,13 +66,16 @@ drift_speckit_python() {
 }
 check "drift.sh tracks SPECKIT_PYTHON_EXECUTABLE until upstream's fallback ships" drift_speckit_python
 
-# The projects' copies against the CLI, with fixtures under a scratch HOME: a
-# project on the CLI's version says nothing, one behind is named with both
-# versions, one carrying a preset sdd-init does not install is named with it,
-# and neither a repository without .specify/ nor one untouched for years is
-# looked at.
+# The projects' copies against the CLI, run from a scratch repository standing
+# in for this one (its own bin/sdd-init.sh, so the expected lines do not move
+# when the real pin does) with projects under a scratch HOME. Named: the
+# repository itself when behind, a project behind, one whose files cannot be
+# read, one with a preset sdd-init does not install, one with no preset, one
+# with an older preset, and one whose checked-out branch is years old while
+# another branch is not. Silent: a project that matches, a repository without
+# .specify/, and one with no commit on any ref for years.
 drift_speckit_projects() {
-  local tmp fn out want name
+  local tmp fn out want root dir
   tmp=$(mktemp -d) || return 1
   trap 'rm -rf "$tmp"' RETURN
   fn="$tmp/fn.sh"
@@ -81,36 +84,59 @@ drift_speckit_projects() {
     echo "could not extract speckit_projects_drift from drift.sh"
     return 1
   }
-  mkdir -p "$tmp/bin" "$tmp/home/Development"
+  root="$tmp/dotfiles"
+  mkdir -p "$tmp/bin" "$tmp/home/Development" "$root/bin"
   printf '#!/bin/sh\necho "specify 1.4.6"\n' > "$tmp/bin/specify"
   chmod +x "$tmp/bin/specify"
-  project() { # project <name> <version or ""> <presets json> [commit date]
-    name="$tmp/home/Development/$1"
-    git init -q "$name"
-    if [ -n "$2" ]; then
-      mkdir -p "$name/.specify/presets"
-      echo "{\"speckit_version\": \"$2\"}" > "$name/.specify/init-options.json"
-      echo "{\"presets\": $3}" > "$name/.specify/presets/.registry"
-    fi
-    GIT_AUTHOR_DATE="${4:-}" GIT_COMMITTER_DATE="${4:-}" \
-      git -C "$name" -c user.name=t -c user.email=t@t commit -q --allow-empty -m root
+  echo 'PRESET_CONSTITUTION_AUTHORING_URL=https://github.com/o/spec-kit-preset-constitution-authoring/archive/refs/tags/v1.2.1.zip' > "$root/bin/sdd-init.sh"
+  commit() { # commit <dir> [date]
+    GIT_AUTHOR_DATE="${2:-}" GIT_COMMITTER_DATE="${2:-}" \
+      git -C "$1" -c user.name=t -c user.email=t@t commit -q --allow-empty -m c
   }
-  project current 1.4.6 '{"constitution-authoring": {}}'
-  project behind 1.1.3 '{"constitution-authoring": {}}'
-  project extra 1.4.6 '{"constitution-authoring": {}, "story-workers": {}}'
-  project nospec "" ""
-  project stale 1.0.0 '{"story-workers": {}}' "2020-01-01T00:00:00Z"
+  project() { # project <dir> <init-options content or ""> <registry content or ""> [commit date]
+    dir=$1
+    git init -q "$dir"
+    if [ -n "$2" ]; then
+      mkdir -p "$dir/.specify/presets"
+      echo "$2" > "$dir/.specify/init-options.json"
+      [ -z "$3" ] || echo "$3" > "$dir/.specify/presets/.registry"
+    fi
+    commit "$dir" "${4:-}"
+  }
+  local dev="$tmp/home/Development" old="2020-01-01T00:00:00Z"
+  local ca='"constitution-authoring": {"version": "1.2.1"}'
+  project "$root" '{"speckit_version": "1.4.0"}' "{\"presets\": {$ca}}"
+  project "$dev/behind" '{"speckit_version": "1.1.3"}' "{\"presets\": {$ca}}"
+  project "$dev/broken" 'not json' 'not json'
+  project "$dev/current" '{"speckit_version": "1.4.6"}' "{\"presets\": {$ca}}"
+  project "$dev/extra" '{"speckit_version": "1.4.6"}' "{\"presets\": {$ca, \"story-workers\": {\"version\": \"0.2.0\"}}}"
+  project "$dev/nopreset" '{"speckit_version": "1.4.6"}' ""
+  project "$dev/nospec" "" ""
+  project "$dev/oldpreset" '{"speckit_version": "1.4.6"}' '{"presets": {"constitution-authoring": {"version": "1.2.0"}}}'
+  project "$dev/otherbranch" '{"speckit_version": "1.1.3"}' "{\"presets\": {$ca}}" "$old"
+  git -C "$dev/otherbranch" branch -q live
+  git -C "$dev/otherbranch" checkout -q live
+  commit "$dev/otherbranch"
+  git -C "$dev/otherbranch" checkout -q -
+  project "$dev/stale" '{"speckit_version": "1.0.0"}' '{"presets": {"story-workers": {"version": "0.1.0"}}}' "$old"
 
   # shellcheck disable=SC2016  # expanded by the inner shell
-  out=$(PATH="$tmp/bin:$PATH" HOME="$tmp/home" bash -c '. "$1" && speckit_projects_drift' _ "$fn") || return 1
-  want='behind: Spec Kit files are 1.1.3, the installed CLI is 1.4.6
-extra: preset story-workers is not one sdd-init installs'
+  out=$(cd "$root" && PATH="$tmp/bin:$PATH" HOME="$tmp/home" bash -c '. "$1" && speckit_projects_drift' _ "$fn") || return 1
+  want='dotfiles: Spec Kit files are 1.4.0, the installed CLI is 1.4.6: specify integration upgrade claude --force
+behind: Spec Kit files are 1.1.3, the installed CLI is 1.4.6: specify integration upgrade claude --force
+broken: Spec Kit files are unreadable, the installed CLI is 1.4.6: specify integration upgrade claude --force
+broken: .specify/presets/.registry is unreadable: specify preset list
+extra: preset story-workers is not one sdd-init installs: specify preset remove story-workers
+nopreset: preset constitution-authoring is not installed: the add command sdd-init prints
+oldpreset: preset constitution-authoring is 1.2.0, sdd-init installs 1.2.1: the update command sdd-init prints
+otherbranch: Spec Kit files are 1.1.3, the installed CLI is 1.4.6: specify integration upgrade claude --force'
   [ "$out" = "$want" ] || {
-    echo "expected the project behind and the undeclared preset, got: ${out:-nothing}"
+    echo "the report is not the expected one:"
+    diff <(echo "$want") <(echo "$out")
     return 1
   }
 }
-check "drift.sh names a project whose Spec Kit files or presets are not the CLI's and sdd-init's" drift_speckit_projects
+check "drift.sh names a repository whose Spec Kit files or presets are not the CLI's and sdd-init's" drift_speckit_projects
 
 # sdd-init against a `specify` that records its arguments and writes the two
 # directories the real one writes. What is under test is the script's own
