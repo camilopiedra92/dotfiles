@@ -23,16 +23,17 @@ That file is strict JSON with no room for comments, so the reasoning lives here:
   for this reason, as a record of a choice made in a session rather than a
   policy. `max` is accepted by neither key: it is reached with `/effort`,
   `--effort` or `CLAUDE_CODE_EFFORT_LEVEL`.
-- **`model` is not set, here or on the machine.** A saved model is a pin: it
-  keeps a newer default from applying, the `effortLevel` argument again.
-  `/model` with Enter writes the key to the live file as the default for
-  every new session, and `drift.sh` reports it. The picker's `s` key, or
-  `claude --model`, switches one session and saves nothing
-  (code.claude.com/docs/en/model-config, read 2026-12-01), and that is how a
-  session gets another model: Fable, which that page gives for "your hardest
-  and longest-running tasks", for a spec, a plan, a feature-close review or a
-  diagnosis that has resisted; the plan's default, Opus 5.5 on 2026-12-01,
-  for implementation and direct changes. One session runs on one model
+- **`model` is `opus`, the alias.** With the key unset a new session on this
+  account runs Fable 5.2, and `opus` resolves to Opus 5.5 (both observed
+  2026-12-01, `claude -p ... --output-format json`, v2.1.333). Fable is what
+  the model-config page gives for "your hardest and longest-running tasks",
+  so it is asked for, not inherited: the default is Opus for implementation
+  and direct changes, and the picker's `s` key or `claude --model fable`
+  switches one session and saves nothing (code.claude.com/docs/en/model-config,
+  read 2026-12-01) for a spec, a plan, a feature-close review or a diagnosis
+  that has resisted. `/model` with Enter rewrites the key on the machine, and
+  `drift.sh` reports the difference. The alias, not a model ID, so a newer
+  Opus applies on its own. One session runs on one model
   (`docs/decisions/0001-no-model-routing.md`). Not tested: no usage or
   quality measurement stands behind that split.
 - **`fallbackModel` is only `sonnet`.** Without a chain an overload is a
