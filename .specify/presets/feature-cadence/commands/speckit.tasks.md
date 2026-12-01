@@ -16,8 +16,9 @@ constitution wins.
   always `with review`: every story builds on it. For example:
   `- [ ] T020 [US2] Close US2 without review`, or, with no story label,
   `- [ ] T009 Close the foundational phase with review`.
-- **A close task for the feature.** The last task in the file, after the
-  final phase, is `- [ ] T0nn Close the feature`, with no story label.
+- **A close task for the feature.** After the final phase comes
+  `- [ ] T0nn Close the feature`, with no story label. The tasks converge
+  appends at that close land below it, and belong to it.
 - A close task names no file: it is the one exception to the file path the
   checklist format above asks of every task.
 

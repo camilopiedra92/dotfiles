@@ -6,6 +6,19 @@ All notable changes to this preset are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-01
+
+### Changed
+
+- `speckit.tasks`: the feature's close comes after the final phase, and the
+  tasks converge appends at that close land below it; it no longer claims to
+  be the file's last task.
+- `speckit.implement`: the fresh context that runs `/speckit-converge` is
+  given the feature's directory.
+
+Both from the review of dotfiles #176; wording that keeps each rule's
+meaning, not re-run.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

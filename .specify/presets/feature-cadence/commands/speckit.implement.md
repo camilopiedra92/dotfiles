@@ -48,7 +48,8 @@ At a story's close task, and at the foundational phase's:
 At the `Close the feature` task, in this order:
 
 1. Run the full checks.
-2. A fresh context runs `/speckit-converge`.
+2. A fresh context runs `/speckit-converge`, given the feature's directory
+   under `specs/` and nothing else.
 3. Read what converge appended and sort it:
    - A task that closes a gap between the code and the spec (`missing`,
      `partial`, `contradicts`) is built, tests first.

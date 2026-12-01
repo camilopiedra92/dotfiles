@@ -38,7 +38,7 @@ overrides, but that is not tested.
 ## Install
 
 ```bash
-specify preset add --from https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.0.0.zip
+specify preset add --from https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v1.0.1.zip
 ```
 
 To move a project to a newer release:
