@@ -9,6 +9,8 @@ global instructions file linked into `~/.claude/`, not this project's.
 - `./check.sh` — the checks, all sections; CI runs it. The pre-commit hook runs
   `./check.sh --strict --staged`: the sections the staged files select
   (`docs/checks.md`, "Tiers").
+- Fast checks — what a Spec Kit story's close runs: stage the story's changes,
+  then `./check.sh --staged` (`docs/checks.md`, "Tiers").
 - `./drift.sh` — what this machine has that the manifests do not say, and the
   reverse. Local only: a CI runner has packages of its own.
 

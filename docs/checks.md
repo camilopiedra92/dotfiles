@@ -64,6 +64,7 @@ two places ends by contradicting itself.
 | when | what runs | command |
 |---|---|---|
 | commit (the hook) | the sections the commit's paths select, plus every section that declares nothing, in a throwaway tree of the commit | `./check.sh --strict --staged` |
+| a Spec Kit story's close (the fast checks) | what the hook would run, over the story's changes once staged | `./check.sh --staged` |
 | pull request (CI, and the merge gate) | every section | `./check.sh` |
 | by hand | every section, or `--staged` for what the hook would run | `./check.sh` |
 
