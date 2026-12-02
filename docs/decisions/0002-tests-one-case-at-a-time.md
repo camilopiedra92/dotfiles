@@ -52,6 +52,6 @@ tests missed.
   `speckit-implement` follow this cycle, so no release of either contradicts
   the other.
 - More red runs than the batch: one per case, each over the tests it touches.
-- **Reopen when** an eval of the preset (its constitution, principle III)
-  shows one case at a time costs more than the batch with no gain in held-out
-  tests.
+- **Reopen when** a measured feature run shows one case at a time costs more
+  than the batch with no gain in the faults its tests catch. (Until 0003 this
+  named an eval of the preset, which feature-cadence 2.0.0 removed.)

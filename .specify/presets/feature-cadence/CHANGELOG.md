@@ -6,6 +6,53 @@ All notable changes to this preset are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-01
+
+A lean cadence: fewer tasks, one review per story that ends, and a feature
+close that runs converge and the whole-branch review once each. The
+fragments total 115 lines, against 1.2.0's 331.
+
+### Changed
+
+- `speckit.tasks`: a story with logic is laid out as one task per slice of
+  behaviour, listing the ids of the cases it covers and their test file,
+  replacing 1.1.0's test task and implementation task per case. A test core
+  would add, such as a contract test, is a case of its slice. Each story's
+  close is `with review` unless the feature has a single story.
+- `speckit.implement`: each task is committed when its cases pass, and a
+  story's diff runs from its first task's parent to the last commit before
+  its review. A story's close reviews that diff in a fresh context with two
+  verdicts (meets the acceptance scenarios; is correct), reproduces each
+  finding, fixes HIGH and MEDIUM behind a regression test, fixes a LOW when
+  its fix changes no behaviour and otherwise closes it with its reason,
+  re-checks only the fixes' diff, and stops after two rounds. The owner's
+  list holds only decisions: findings still open, fixes that would decide
+  behaviour the spec did not, and converge's gaps that are `unrequested` or
+  would decide such behaviour.
+- The feature's close runs the full checks, converge once, one whole-branch
+  review with one fix round, and the full checks again, then reports each
+  finding and the owner's list.
+- `speckit.converge`: leaves the close tasks out of its inventory and hands
+  back to the feature's close.
+
+### Removed
+
+- The `speckit.specify` and `speckit.plan` fragments: the owner approves the
+  spec and the plan by running the next command.
+- The `## Review findings` table in `tasks.md`, the origin check in a
+  temporary worktree, the throwaway-index diff base, the endings by kind and
+  the combined-diff review.
+- From this repository: the behaviour eval and its scoring
+  (`tests/eval.sh`, `tests/score.sh`, their tests and fixtures). Each rule
+  now names its source in the README instead (constitution 2.0.0).
+
+### Moving from 1.2.0
+
+`specify preset update feature-cadence --from
+https://github.com/camilopiedra92/spec-kit-preset-feature-cadence/archive/refs/tags/v2.0.0.zip`.
+A feature already in progress is best finished on 1.2.0; finished features'
+`tasks.md`, with their `## Review findings` tables, stay as they are.
+
 ## [1.2.0] - 2026-12-01
 
 ### Changed
