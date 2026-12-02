@@ -20,15 +20,13 @@
       "installed_at": "2026-12-01T17:16:03.221759+00:00"
     },
     "feature-cadence": {
-      "version": "1.2.0",
+      "version": "2.0.0",
       "source": "local",
-      "manifest_hash": "sha256:293f5a995ad51cfa9d27226bb84eed1668a94530e28592bba237b792431cfd9d",
+      "manifest_hash": "sha256:eb1901031283590bf5a00a77b4366ca0e5ad779af1b140ceef58771a20cc8dcf",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
         "claude": [
-          "speckit.specify",
-          "speckit.plan",
           "speckit.tasks",
           "speckit.implement",
           "speckit.converge"
@@ -36,14 +34,12 @@
       },
       "registered_skills": {
         "claude": [
-          "speckit-specify",
-          "speckit-plan",
           "speckit-tasks",
           "speckit-implement",
           "speckit-converge"
         ]
       },
-      "installed_at": "2026-12-01T22:18:28.928921+00:00"
+      "installed_at": "2026-12-02T00:22:00.130954+00:00"
     }
   }
 }

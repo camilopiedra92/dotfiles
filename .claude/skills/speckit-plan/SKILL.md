@@ -6,8 +6,8 @@ argument-hint: "Optional guidance for the planning phase"
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
-  source: preset:feature-cadence
-  version: 1.2.0
+  source: templates/commands/plan.md
+  version: 1.4.6
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -170,18 +170,3 @@ Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated 
 - [ ] Plan workflow executed and design artifacts generated
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with branch, plan path, and generated artifacts
-
-
-## Feature cadence
-
-The feature-cadence preset adds this section. It overrides anything above
-that it contradicts; where the project's constitution says otherwise, the
-constitution wins.
-
-The owner approves the plan before `/speckit-tasks` runs. A mistake here costs
-more than one found in the diff, so this is where a person looks.
-
-End the completion report with a summary of ten lines or fewer: what will be
-built, the decisions taken, and what was left out. Then ask the owner to
-approve the plan, and stop. Do not run `/speckit-tasks` in the same turn: an
-instruction given before the summary existed is not an approval of it.
