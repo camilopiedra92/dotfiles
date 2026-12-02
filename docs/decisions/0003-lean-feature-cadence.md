@@ -8,17 +8,21 @@
 
 Feature-cadence 1.2.0 appended 331 lines to five Spec Kit commands, and its
 feature 003 was adding checks on the shape of `tasks.md`: a 607-line spec and
-126 tasks for a process that runs other features. The specs written to steer
-agents across these repositories had grown to many times the product code
-they steered. Thoughtworks' Technology Radar vol. 35 (November 2026) puts
-"AI-driven documentation sprawl" on Caution and names Spec Kit; Anthropic's
-Claude Code best practices warn that a reviewer asked to find problems "will
-always find something". The cadence before 1.x had already looped: 12
-converge passes over 6 features in `ha` under converge-until-clean (#169).
+126 tasks for a process that runs other features. At the archive tag the
+preset's `specs/` held 3,510 lines for 331 lines of fragments. Thoughtworks'
+Technology Radar vol. 35 (November 2026, thoughtworks.com/radar, read
+2026-12-01) puts "AI-driven documentation sprawl" on Caution: teams using
+"spec-driven development tools such as Spec-kit or BMAD to generate large
+volumes of Markdown files and documentation". Anthropic's Claude Code best
+practices warn that a reviewer asked to find problems "will always find
+something". The cadence before the preset had already looped: 12 converge
+passes over 6 features in `ha` under converge-until-clean (#169, `d650a75`,
+counted in a review not kept in the tree).
 
-The preset's repository records the decisions and their sources:
-`specs/004-lean-cadence/research.md` and the README's Sources, in
-github.com/camilopiedra92/spec-kit-preset-feature-cadence.
+The preset's repository records each fragment rule's source in its README's
+Sources, and the 2.0.0 decisions with their alternatives in
+`specs/004-lean-cadence/research.md`
+(github.com/camilopiedra92/spec-kit-preset-feature-cadence).
 
 ## Options considered
 
@@ -56,8 +60,8 @@ Option 3, released as v2.0.0 (PR #10 in the preset's repository):
   a project that states none.
 - 0002's reopen condition named an eval of the preset, which no longer
   exists; it now names a measured feature run.
-- Not yet run: a feature in a project that installs 2.0.0. The first one, in
-  `ha`, is what its README's "Verified" section waits for.
+- Not yet run: a feature in a project that installs 2.0.0, as the preset's
+  README says under "Verified". The first is planned in `ha`.
 - **Reopen when** a feature run under 2.0.0 shows a review loop the two-round
   cap does not end, a story review that misses what the whole-branch review
   then finds as HIGH, or the owner's list lost between sessions.

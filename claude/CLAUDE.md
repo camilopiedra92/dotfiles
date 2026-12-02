@@ -179,7 +179,7 @@ Setup and lifecycle:
   change. Not for getters, wrappers, wiring or one-line delegations. Where a
   project's constitution draws this line, its line applies there.
 - Cases first: the spec's acceptance scenarios, else the conversation, are the
-  test list; one found while building joins it (Spec Kit: a new test task).
+  test list; one found while building joins it (Spec Kit: its slice's cases).
 - Tests come from the cases and precede the code: written after, they read its
   bugs as the spec. One case at a time, as in Kent Beck's Canon TDD
   (`docs/decisions/0002`): write its test, run it, and check it fails for the
