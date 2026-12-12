@@ -2,6 +2,7 @@
   "camilopiedra92/aware-connector": {"checks": ["ci-passed"]},
   "camilopiedra92/dotfiles": {"checks": ["check"]},
   "camilopiedra92/homebrew-tap": {"checks": ["test-bot (macos-26)"]},
+  "camilopiedra92/household-budget": {"checks": ["check"]},
   "camilopiedra92/ibkr-control": {"checks": ["backend", "frontend"]},
   "camilopiedra92/spec-kit-preset-constitution-authoring": {"checks": ["compose (pinned)"]},
   "camilopiedra92/spec-kit-preset-feature-cadence": {"checks": ["check (pinned)"]},
